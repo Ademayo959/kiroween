@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+  <defs>
+    <linearGradient id="bin" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#C0D8F0"/>
+      <stop offset="100%" stop-color="#7098C0"/>
+    </linearGradient>
+  </defs>
+  <!-- Bin body -->
+  <path d="M10 18 L13 42 Q13 44 15 44 L33 44 Q35 44 35 42 L38 18 Z" fill="url(#bin)" stroke="#5080A8" stroke-width="1"/>
+  <!-- Bin lines -->
+  <line x1="19" y1="20" x2="17" y2="42" stroke="#8090B0" stroke-width="1" opacity="0.6"/>
+  <line x1="24" y1="20" x2="24" y2="42" stroke="#8090B0" stroke-width="1" opacity="0.6"/>
+  <line x1="29" y1="20" x2="31" y2="42" stroke="#8090B0" stroke-width="1" opacity="0.6"/>
+  <!-- Lid -->
+  <rect x="8" y="14" width="32" height="5" rx="1" fill="#A0C0E0" stroke="#5080A8" stroke-width="1"/>
+  <!-- Handle -->
+  <rect x="20" y="10" width="8" height="5" rx="2" fill="none" stroke="#5080A8" stroke-width="1.5"/>
+  <!-- Recycle arrows on bin -->
+  <path d="M18 28 L16 32 L20 32 Z" fill="#5080A8" opacity="0.5"/>
+  <path d="M24 24 L28 26 L26 30 Z" fill="#5080A8" opacity="0.5"/>
+  <path d="M28 34 L24 36 L22 32 Z" fill="#5080A8" opacity="0.5"/>
+</svg>

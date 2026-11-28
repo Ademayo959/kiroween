@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+  <defs>
+    <linearGradient id="calcBody" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#C8C8C0"/>
+      <stop offset="100%" stop-color="#909088"/>
+    </linearGradient>
+  </defs>
+  <!-- Body -->
+  <rect x="8" y="4" width="32" height="40" rx="3" fill="url(#calcBody)" stroke="#606058" stroke-width="1"/>
+  <!-- Display -->
+  <rect x="11" y="8" width="26" height="10" rx="1" fill="#B0D890" stroke="#609040" stroke-width="0.8"/>
+  <text x="34" y="17" text-anchor="end" font-size="7" font-family="monospace" fill="#204010">0.</text>
+  <!-- Button rows -->
+  <!-- Row 1 -->
+  <rect x="11" y="21" width="6" height="5" rx="1" fill="#D0CCC0" stroke="#808078" stroke-width="0.5"/>
+  <rect x="19" y="21" width="6" height="5" rx="1" fill="#D0CCC0" stroke="#808078" stroke-width="0.5"/>
+  <rect x="27" y="21" width="6" height="5" rx="1" fill="#D0CCC0" stroke="#808078" stroke-width="0.5"/>
+  <rect x="35" y="21" width="2" height="5" rx="1" fill="#C09060" stroke="#806040" stroke-width="0.5"/>
+  <!-- Row 2 -->
+  <rect x="11" y="28" width="6" height="5" rx="1" fill="#E0DCD4" stroke="#808078" stroke-width="0.5"/>
+  <text x="14" y="33" text-anchor="middle" font-size="5" font-family="sans-serif" fill="#202020">7</text>
+  <rect x="19" y="28" width="6" height="5" rx="1" fill="#E0DCD4" stroke="#808078" stroke-width="0.5"/>
+  <text x="22" y="33" text-anchor="middle" font-size="5" font-family="sans-serif" fill="#202020">8</text>
+  <rect x="27" y="28" width="6" height="5" rx="1" fill="#E0DCD4" stroke="#808078" stroke-width="0.5"/>
+  <text x="30" y="33" text-anchor="middle" font-size="5" font-family="sans-serif" fill="#202020">9</text>
+  <rect x="35" y="28" width="2" height="5" rx="1" fill="#C09060" stroke="#806040" stroke-width="0.5"/>
+  <!-- Row 3 -->
+  <rect x="11" y="35" width="6" height="5" rx="1" fill="#E0DCD4" stroke="#808078" stroke-width="0.5"/>
+  <text x="14" y="40" text-anchor="middle" font-size="5" font-family="sans-serif" fill="#202020">4</text>
+  <rect x="19" y="35" width="6" height="5" rx="1" fill="#E0DCD4" stroke="#808078" stroke-width="0.5"/>
+  <text x="22" y="40" text-anchor="middle" font-size="5" font-family="sans-serif" fill="#202020">5</text>
+  <rect x="27" y="35" width="6" height="5" rx="1" fill="#E0DCD4" stroke="#808078" stroke-width="0.5"/>
+  <text x="30" y="40" text-anchor="middle" font-size="5" font-family="sans-serif" fill="#202020">6</text>
+  <rect x="35" y="35" width="2" height="5" rx="1" fill="#A060C0" stroke="#804090" stroke-width="0.5"/>
+</svg>

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+  <!-- Monitor outer -->
+  <rect x="5" y="6" width="38" height="28" rx="3" fill="#D0CEC0" stroke="#808070" stroke-width="1"/>
+  <!-- Monitor inner bezel -->
+  <rect x="8" y="9" width="32" height="22" rx="1" fill="#101828" stroke="#606050" stroke-width="0.5"/>
+  <!-- Screen (XP blue gradient) -->
+  <defs>
+    <linearGradient id="screen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2060C0"/>
+      <stop offset="100%" stop-color="#0A2060"/>
+    </linearGradient>
+  </defs>
+  <rect x="9" y="10" width="30" height="20" fill="url(#screen)"/>
+  <!-- XP logo hint on screen -->
+  <circle cx="24" cy="20" r="5" fill="none" stroke="#4080E0" stroke-width="1" opacity="0.6"/>
+  <line x1="21" y1="20" x2="27" y2="20" stroke="#4080E0" stroke-width="1" opacity="0.6"/>
+  <line x1="24" y1="17" x2="24" y2="23" stroke="#4080E0" stroke-width="1" opacity="0.6"/>
+  <!-- Stand neck -->
+  <rect x="21" y="34" width="6" height="4" fill="#C0BEB0" stroke="#808070" stroke-width="0.5"/>
+  <!-- Base -->
+  <ellipse cx="24" cy="39" rx="10" ry="3" fill="#C0BEB0" stroke="#808070" stroke-width="0.5"/>
+  <!-- Power button -->
+  <circle cx="37" cy="29" r="2" fill="#808070"/>
+  <circle cx="37" cy="29" r="1" fill="#60FF60" opacity="0.7"/>
+</svg>

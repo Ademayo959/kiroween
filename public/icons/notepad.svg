@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+  <!-- Page shadow -->
+  <rect x="10" y="8" width="30" height="36" rx="1" fill="#C0C0C8" opacity="0.5"/>
+  <!-- Page body -->
+  <rect x="8" y="6" width="30" height="36" rx="1" fill="#FFFFFF" stroke="#8080A0" stroke-width="0.8"/>
+  <!-- Blue ruled lines -->
+  <line x1="12" y1="14" x2="34" y2="14" stroke="#C0C8F8" stroke-width="0.8"/>
+  <line x1="12" y1="18" x2="34" y2="18" stroke="#C0C8F8" stroke-width="0.8"/>
+  <line x1="12" y1="22" x2="34" y2="22" stroke="#C0C8F8" stroke-width="0.8"/>
+  <line x1="12" y1="26" x2="34" y2="26" stroke="#C0C8F8" stroke-width="0.8"/>
+  <line x1="12" y1="30" x2="34" y2="30" stroke="#C0C8F8" stroke-width="0.8"/>
+  <line x1="12" y1="34" x2="34" y2="34" stroke="#C0C8F8" stroke-width="0.8"/>
+  <line x1="12" y1="38" x2="34" y2="38" stroke="#C0C8F8" stroke-width="0.8"/>
+  <!-- Red margin line -->
+  <line x1="15" y1="6" x2="15" y2="42" stroke="#F08080" stroke-width="0.8"/>
+  <!-- Spiral binding -->
+  <circle cx="8" cy="12" r="2" fill="none" stroke="#8090A0" stroke-width="1.2"/>
+  <circle cx="8" cy="20" r="2" fill="none" stroke="#8090A0" stroke-width="1.2"/>
+  <circle cx="8" cy="28" r="2" fill="none" stroke="#8090A0" stroke-width="1.2"/>
+  <circle cx="8" cy="36" r="2" fill="none" stroke="#8090A0" stroke-width="1.2"/>
+  <!-- Text lines (content) -->
+  <line x1="17" y1="14" x2="32" y2="14" stroke="#606060" stroke-width="0.8"/>
+  <line x1="17" y1="18" x2="30" y2="18" stroke="#606060" stroke-width="0.8"/>
+  <line x1="17" y1="22" x2="33" y2="22" stroke="#606060" stroke-width="0.8"/>
+  <line x1="17" y1="26" x2="28" y2="26" stroke="#606060" stroke-width="0.8"/>
+</svg>

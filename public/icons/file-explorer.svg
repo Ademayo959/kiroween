@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+  <defs>
+    <linearGradient id="fe_folder" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFE060"/>
+      <stop offset="100%" stop-color="#E8A820"/>
+    </linearGradient>
+  </defs>
+  <!-- Main folder -->
+  <path d="M4 16 Q4 13 7 13 L19 13 L22 10 L44 10 Q44 10 44 13 L44 16 Z" fill="#F5C842" stroke="#B87818" stroke-width="0.5"/>
+  <rect x="4" y="16" width="40" height="26" rx="2" fill="url(#fe_folder)" stroke="#B87818" stroke-width="0.8"/>
+  <!-- Shine -->
+  <path d="M6 17 Q24 14 42 17" fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="1.5"/>
+  <!-- Magnifier glass over folder -->
+  <circle cx="34" cy="34" r="8" fill="rgba(255,255,255,0.85)" stroke="#2060C0" stroke-width="2"/>
+  <circle cx="34" cy="34" r="5" fill="none" stroke="#2060C0" stroke-width="1.5"/>
+  <line x1="39" y1="39" x2="43" y2="43" stroke="#2060C0" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Small files inside folder hint -->
+  <rect x="10" y="22" width="8" height="10" rx="1" fill="white" stroke="#A0A0C0" stroke-width="0.5" opacity="0.9"/>
+  <rect x="20" y="24" width="8" height="8" rx="1" fill="white" stroke="#A0A0C0" stroke-width="0.5" opacity="0.9"/>
+</svg>
