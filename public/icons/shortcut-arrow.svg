@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges">
+  <!-- white outline for contrast against any background -->
+  <rect x="0" y="6" width="10" height="10" rx="1" fill="white" opacity="0.85"/>
+  <!-- classic arrow: solid black filled arrow pointing up-right -->
+  <polygon points="1,15 1,7 9,7 9,10 5,10 5,15" fill="black"/>
+  <polygon points="5,7 9,7 9,11" fill="black"/>
+</svg>

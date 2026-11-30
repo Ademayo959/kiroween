@@ -2,6 +2,7 @@ import type { AppId } from '../store/windowStore'
 import NotepadApp from './NotepadApp'
 import CalculatorApp from './CalculatorApp'
 import FileExplorerApp from './FileExplorerApp'
+import InternetExplorerApp from './InternetExplorerApp'
 import PlaceholderApp from './PlaceholderApp'
 
 export default function AppRouter({ appId }: { appId: AppId }) {
@@ -14,13 +15,7 @@ export default function AppRouter({ appId }: { appId: AppId }) {
     case 'my-documents':
       return <FileExplorerApp />
     case 'internet-explorer':
-      return (
-        <PlaceholderApp
-          icon="🌐"
-          title="Internet Explorer"
-          description="Browse the (resurrected) web. Coming soon."
-        />
-      )
+      return <InternetExplorerApp />
     case 'my-computer':
       return (
         <PlaceholderApp
