@@ -127,7 +127,7 @@ export default function FileExplorerApp({ root = 'my-docs' }: FileExplorerAppPro
     if (action.startsWith('nav:')) navigate(action.slice(4))
   }
 
-  const selectedNode = selected ? getNode(selected) : null
+  const selectedNode = selected ? (getNode(selected) ?? null) : null
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', fontSize: 11, fontFamily: 'Tahoma, sans-serif', background: '#ECE9D8', userSelect: 'none' }}>
