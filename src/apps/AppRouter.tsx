@@ -2,6 +2,7 @@ import type { AppId } from '../store/windowStore'
 import NotepadApp from './NotepadApp'
 import CalculatorApp from './CalculatorApp'
 import FileExplorerApp from './FileExplorerApp'
+import InternetExplorerApp from './InternetExplorerApp'
 import PlaceholderApp from './PlaceholderApp'
 
 export default function AppRouter({ appId }: { appId: AppId }) {
@@ -11,32 +12,15 @@ export default function AppRouter({ appId }: { appId: AppId }) {
     case 'calculator':
       return <CalculatorApp />
     case 'file-explorer':
+      return <FileExplorerApp root="my-computer" />
     case 'my-documents':
-      return <FileExplorerApp />
-    case 'internet-explorer':
-      return (
-        <PlaceholderApp
-          icon="🌐"
-          title="Internet Explorer"
-          description="Browse the (resurrected) web. Coming soon."
-        />
-      )
+      return <FileExplorerApp root="my-docs" />
     case 'my-computer':
-      return (
-        <PlaceholderApp
-          icon="💻"
-          title="My Computer"
-          description="Browse your drives and files. Coming soon."
-        />
-      )
+      return <FileExplorerApp root="my-computer" />
     case 'recycle-bin':
-      return (
-        <PlaceholderApp
-          icon="🗑️"
-          title="Recycle Bin"
-          description="Deleted files end up here. Coming soon."
-        />
-      )
+      return <FileExplorerApp root="recycle-bin" />
+    case 'internet-explorer':
+      return <InternetExplorerApp />
     case 'clippy':
       return (
         <PlaceholderApp

@@ -1,117 +1,180 @@
-import { useEffect, useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { useEffect, useState, useRef } from 'react'
+import { motion } from 'framer-motion'
 
-export default function BootScreen({ onComplete }: { onComplete: () => void }) {
-  const [phase, setPhase] = useState<'logo' | 'loading' | 'welcome'>('logo')
+interface BootScreenProps {
+  onComplete: () => void
+}
+
+export default function BootScreen({ onComplete }: BootScreenProps) {
+  const [phase, setPhase] = useState<'boot' | 'fadeout'>('boot')
 
   useEffect(() => {
-    const t1 = setTimeout(() => setPhase('loading'), 1800)
-    const t2 = setTimeout(() => setPhase('welcome'), 4600)
-    const t3 = setTimeout(() => onComplete(), 6400)
-    return () => {
-      clearTimeout(t1)
-      clearTimeout(t2)
-      clearTimeout(t3)
-    }
+    const t1 = setTimeout(() => setPhase('fadeout'), 5000)
+    const t2 = setTimeout(() => onComplete(), 5800)
+    return () => { clearTimeout(t1); clearTimeout(t2) }
   }, [onComplete])
 
   return (
-    <div className="fixed inset-0 bg-black flex items-center justify-center overflow-hidden">
-      {/* XP Logo Phase */}
-      <AnimatePresence mode="wait">
-        {phase === 'logo' && (
-          <motion.div
-            key="logo"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="flex flex-col items-center"
-          >
-            <div className="text-white text-center">
-              <div className="flex items-end justify-center gap-1 mb-2">
-                <span className="text-2xl font-bold italic" style={{ color: '#F65314' }}>Re:</span>
-                <span className="text-4xl font-bold" style={{ color: '#FFFFFF' }}>OS</span>
-              </div>
-              <div className="text-sm tracking-wide" style={{ color: '#B0B0B0' }}>
-                Resurrecting the desktop experience
-              </div>
-              <div className="mt-6 text-xs italic" style={{ color: '#5A5A5A' }}>
-                Microsoft Windows XP inspired
-              </div>
-            </div>
-          </motion.div>
-        )}
+    <motion.div
+      key="boot"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: phase === 'boot' ? 1 : 0 }}
+      transition={{ duration: phase === 'boot' ? 0.5 : 0.8 }}
+      style={{
+        position: 'fixed', inset: 0,
+        background: '#000',
+        display: 'flex', flexDirection: 'column',
+        alignItems: 'center', justifyContent: 'center',
+        overflow: 'hidden',
+      }}
+    >
+      {/* ── Logo + text, centered slightly above mid ── */}
+      <div style={{
+        display: 'flex', flexDirection: 'column', alignItems: 'center',
+        marginTop: -60,
+      }}>
+        {/* Static XP logo image */}
+        <img
+          src="/favicon.png"
+          alt="Windows XP"
+          width={160}
+          height={160}
+          draggable={false}
+          style={{ imageRendering: 'auto' }}
+        />
 
-        {/* Loading Bar Phase */}
-        {phase === 'loading' && (
-          <motion.div
-            key="loading"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="flex flex-col items-center"
-          >
-            <div className="mb-10 flex items-end justify-center gap-1">
-              <span className="text-3xl font-bold italic" style={{ color: '#F65314' }}>Re:</span>
-              <span className="text-5xl font-bold text-white">OS</span>
-            </div>
-            <div className="text-white text-sm mb-8" style={{ color: '#DDDDDD' }}>
-              Professional
-            </div>
-            {/* XP-style loading bar */}
-            <div
-              className="w-200 h-4 rounded-sm overflow-hidden relative"
-              style={{ width: 200 }}
-            >
-              <div
-                className="w-full h-full rounded"
-                style={{
-                  background: 'linear-gradient(90deg, #0A246A 0%, #2B5DD8 30%, #7BA2E8 50%, #2B5DD8 70%, #0A246A 100%)',
-                  boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.3)',
-                }}
-              />
-            </div>
-            <motion.div
-              className="absolute"
-              style={{ top: 0, left: 0, width: '100%', height: '100%' }}
-            >
-              {/* Progress blocks sliding across */}
-              <motion.div
-                className="flex gap-1"
-                initial={{ x: -300 }}
-                animate={{ x: 500 }}
-                transition={{ duration: 2, repeat: Infinity, ease: 'linear' }}
-              >
-                {[...Array(3)].map((_, i) => (
-                  <div
-                    key={i}
-                    className="w-3 h-4 rounded-[1px] bg-[#7BA2E8]"
-                    style={{ boxShadow: '0 0 4px #7BA2E8' }}
-                  />
-                ))}
-              </motion.div>
-            </motion.div>
-          </motion.div>
-        )}
+        {/* Text block */}
+        <div style={{ marginTop: 16, textAlign: 'left', lineHeight: 1 }}>
+          {/* "Microsoft®" */}
+          <div style={{
+            color: '#fff',
+            fontSize: 13,
+            fontFamily: '"Franklin Gothic Medium", "Arial Narrow", Arial, sans-serif',
+            fontWeight: 'normal',
+            letterSpacing: '0.03em',
+            marginBottom: 0,
+            paddingLeft: 2,
+          }}>
+            Microsoft<sup style={{ fontSize: 8, verticalAlign: 'super' }}>®</sup>
+          </div>
 
-        {/* Welcome Phase */}
-        {phase === 'welcome' && (
-          <motion.div
-            key="welcome"
-            initial={{ opacity: 0, scale: 1.05 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0 }}
-            className="flex flex-col items-center"
-          >
-            <div
-              className="text-4xl font-bold text-white italic"
-              style={{ textShadow: '2px 2px 8px rgba(0,0,0,0.6)' }}
-            >
-              welcome
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          {/* "Windows xp™" on one line */}
+          <div style={{ display: 'flex', alignItems: 'baseline' }}>
+            <span style={{
+              color: '#fff',
+              fontSize: 68,
+              fontFamily: '"Franklin Gothic Medium", "Arial Narrow", Arial, sans-serif',
+              fontStyle: 'italic',
+              fontWeight: 'bold',
+              letterSpacing: '-0.02em',
+              lineHeight: 0.95,
+            }}>
+              Windows
+            </span>
+            <span style={{
+              color: '#f07010',
+              fontSize: 40,
+              fontFamily: '"Franklin Gothic Medium", "Arial Narrow", Arial, sans-serif',
+              fontStyle: 'italic',
+              fontWeight: 'bold',
+              marginLeft: 6,
+              lineHeight: 0.95,
+            }}>
+              xp
+              <sup style={{ fontSize: 12, verticalAlign: 'super', color: '#f07010' }}>™</sup>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* ── Progress bar — fixed ~65% down ── */}
+      <div style={{ position: 'absolute', top: '67%', left: '50%', transform: 'translateX(-50%)' }}>
+        <XPProgressBar />
+      </div>
+
+      {/* ── Bottom-left copyright ── */}
+      <div style={{
+        position: 'absolute', bottom: 20, left: 28,
+        color: 'rgba(255,255,255,0.72)',
+        fontSize: 11,
+        fontFamily: 'Arial, sans-serif',
+      }}>
+        Copyright © Microsoft Corporation
+      </div>
+
+      {/* ── Bottom-right Microsoft wordmark ── */}
+      <div style={{
+        position: 'absolute', bottom: 18, right: 28,
+        color: '#fff',
+        fontSize: 15,
+        fontFamily: '"Franklin Gothic Medium", "Arial Narrow", Arial, sans-serif',
+        fontStyle: 'italic',
+        fontWeight: 'bold',
+      }}>
+        Microsoft
+      </div>
+    </motion.div>
+  )
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// XP progress bar — 3 blue blocks sliding left-to-right inside a rounded rect
+// ─────────────────────────────────────────────────────────────────────────────
+function XPProgressBar() {
+  const [offset, setOffset] = useState(0)
+  const rafRef   = useRef<number | null>(null)
+  const startRef = useRef<number | null>(null)
+
+  const TRACK_W = 178
+  const BLOCK_W = 14
+  const BLOCK_H = 10
+  const GAP     = 5
+  const GROUP_W = 3 * BLOCK_W + 2 * GAP  // 52px
+
+  useEffect(() => {
+    const animate = (ts: number) => {
+      if (startRef.current === null) startRef.current = ts
+      const elapsed = ts - startRef.current
+      const cycle   = 1100  // ms per full pass
+      const travel  = TRACK_W + GROUP_W
+      const pos     = ((elapsed % cycle) / cycle) * travel - GROUP_W
+      setOffset(pos)
+      rafRef.current = requestAnimationFrame(animate)
+    }
+    rafRef.current = requestAnimationFrame(animate)
+    return () => { if (rafRef.current !== null) cancelAnimationFrame(rafRef.current) }
+  }, [])
+
+  return (
+    <div style={{
+      width: 182,
+      height: 16,
+      border: '1px solid rgba(255,255,255,0.5)',
+      borderRadius: 8,
+      overflow: 'hidden',
+      position: 'relative',
+      background: 'transparent',
+      boxSizing: 'border-box',
+    }}>
+      {/* inner clip area */}
+      <div style={{ position: 'absolute', inset: 2, overflow: 'hidden', borderRadius: 5 }}>
+        {[0, 1, 2].map(i => (
+          <div
+            key={i}
+            style={{
+              position: 'absolute',
+              top: '50%',
+              transform: 'translateY(-50%)',
+              left: offset + i * (BLOCK_W + GAP),
+              width: BLOCK_W,
+              height: BLOCK_H,
+              borderRadius: 2,
+              background: 'linear-gradient(to bottom, #7898e0 0%, #3858c0 50%, #2040a8 100%)',
+              boxShadow: '0 0 4px rgba(60,100,220,0.7)',
+            }}
+          />
+        ))}
+      </div>
     </div>
   )
 }

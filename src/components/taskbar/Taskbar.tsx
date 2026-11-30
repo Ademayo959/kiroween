@@ -39,66 +39,106 @@ export default function Taskbar() {
     <>
       <AnimatePresence>{startMenuOpen && <StartMenu />}</AnimatePresence>
 
+      {/* ── Taskbar shell ── */}
       <div
-        className="absolute bottom-0 left-0 right-0 h-[30px] flex items-stretch z-[9999]"
+        className="absolute bottom-0 left-0 right-0 flex items-stretch"
         style={{
-          background: 'linear-gradient(180deg, #245EDC 0%, #3B82C4 9%, #4A8FE0 18%, #3B82C4 92%, #2B68C8 100%)',
-          borderTop: '1px solid #1A4FBC',
+          height: 30,
+          background: 'var(--taskbar)',
+          zIndex: 9999,
+          /* 1px lighter highlight on very top edge */
+          borderTop: '1px solid #5a9be8',
         }}
       >
-        {/* Start button */}
+        {/* Start button — flush left, no gap */}
         <StartButton />
 
-        {/* Divider */}
+        {/* Thin separator after start button */}
         <div
-          className="w-[2px] my-[2px]"
           style={{
-            background: 'linear-gradient(180deg, rgba(255,255,255,0.5), rgba(0,0,0,0.15))',
+            width: 2,
+            margin: '3px 3px',
+            background: 'linear-gradient(to bottom, rgba(255,255,255,0.3), rgba(0,0,0,0.2))',
+            flexShrink: 0,
           }}
         />
 
-        {/* Task buttons */}
-        <div className="flex-1 flex items-center gap-[3px] px-1 overflow-hidden">
+        {/* ── Task buttons ── */}
+        <div className="flex items-center gap-[3px] px-1 overflow-hidden" style={{ flex: 1 }}>
           {windows.map((w) => {
             const isFocused = w.zIndex === highestZ && !w.isMinimized
             return (
               <button
                 key={w.id}
                 onClick={() => handleTaskClick(w.id, w.isMinimized, isFocused)}
-                className="h-[24px] min-w-[120px] max-w-[160px] flex items-center gap-1.5 px-2 rounded-[3px] text-[11px] transition-colors"
                 style={{
+                  height: 24,
+                  minWidth: 120,
+                  maxWidth: 160,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 5,
+                  padding: '0 8px',
+                  borderRadius: 3,
+                  fontFamily: 'Tahoma, sans-serif',
+                  fontSize: 11,
+                  color: isFocused ? '#ffffff' : '#e8f0ff',
                   background: isFocused
-                    ? 'linear-gradient(180deg, #1E52B8 0%, #3B82C4 100%)'
-                    : 'linear-gradient(180deg, #3B82C4 0%, #4A8FE0 60%, #3B82C4 100%)',
-                  border: `1px solid ${isFocused ? '#0E3A8C' : 'rgba(255,255,255,0.3)'}`,
+                    ? 'linear-gradient(to bottom, #1e52b8 0%, #2a62c8 100%)'
+                    : 'linear-gradient(to bottom, #3578df 0%, #4a8fe0 60%, #3578df 100%)',
+                  border: isFocused
+                    ? '1px solid #0e3a8c'
+                    : '1px solid rgba(255,255,255,0.28)',
                   boxShadow: isFocused
                     ? 'inset 1px 1px 3px rgba(0,0,0,0.4)'
                     : 'inset 0 1px 0 rgba(255,255,255,0.3)',
-                  color: isFocused ? '#FFFFFF' : '#E8F0FF',
+                  cursor: 'default',
+                  overflow: 'hidden',
+                  flexShrink: 0,
                 }}
               >
-                <img src={w.icon} alt="" width={14} height={14} draggable={false} style={{ flexShrink: 0 }} />
-                <span className="truncate">{w.title}</span>
+                <img
+                  src={w.icon}
+                  alt=""
+                  width={14}
+                  height={14}
+                  draggable={false}
+                  style={{ flexShrink: 0 }}
+                />
+                <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  {w.title}
+                </span>
               </button>
             )
           })}
         </div>
 
-        {/* System tray */}
+        {/* ── System tray ── */}
         <div
-          className="flex items-center gap-1.5 px-2 h-full"
           style={{
-            background: 'linear-gradient(180deg, #0D9BFB 0%, #16A5F5 10%, #0B95F0 90%, #0878C8 100%)',
-            borderLeft: '1px solid #1470C8',
-            boxShadow: 'inset 1px 0 0 rgba(255,255,255,0.4)',
-            borderRadius: '0 0 0 0',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 6,
+            padding: '0 8px',
+            height: '100%',
+            flexShrink: 0,
+            background: 'var(--tray)',
+            /* Left border: 1px dark + 1px inner highlight */
+            borderLeft: '1px solid #1042af',
+            boxShadow: 'inset 1px 0 0 rgba(255,255,255,0.35)',
           }}
         >
-          <span className="text-[12px]" title="Network">📶</span>
-          <span className="text-[12px]" title="Volume">🔊</span>
+          <span style={{ fontSize: 12 }} title="Network">📶</span>
+          <span style={{ fontSize: 12 }} title="Volume">🔊</span>
           <span
-            className="text-[11px] text-white px-1"
-            style={{ textShadow: '1px 1px 1px rgba(0,0,0,0.4)' }}
+            style={{
+              fontFamily: 'Tahoma, sans-serif',
+              fontSize: 11,
+              color: '#ffffff',
+              padding: '0 4px',
+              whiteSpace: 'nowrap',
+              textShadow: '1px 1px 1px rgba(0,0,0,0.4)',
+            }}
           >
             {formatTime(time)}
           </span>

@@ -49,7 +49,7 @@ const APP_DEFAULTS: Record<AppId, Omit<WindowState, 'id' | 'zIndex' | 'isMinimiz
     height: 380,
     minWidth: 300,
     minHeight: 200,
-    icon: '/icons/notepad.svg',
+    icon: '/icons/notepad.png',
   },
   'internet-explorer': {
     appId: 'internet-explorer',
@@ -60,7 +60,7 @@ const APP_DEFAULTS: Record<AppId, Omit<WindowState, 'id' | 'zIndex' | 'isMinimiz
     height: 520,
     minWidth: 400,
     minHeight: 300,
-    icon: '/icons/internet-explorer.svg',
+    icon: '/icons/internet-explorer.png',
   },
   'my-computer': {
     appId: 'my-computer',
@@ -71,7 +71,7 @@ const APP_DEFAULTS: Record<AppId, Omit<WindowState, 'id' | 'zIndex' | 'isMinimiz
     height: 400,
     minWidth: 300,
     minHeight: 240,
-    icon: '/icons/my-computer.svg',
+    icon: '/icons/my-computer.png',
   },
   'recycle-bin': {
     appId: 'recycle-bin',
@@ -82,7 +82,7 @@ const APP_DEFAULTS: Record<AppId, Omit<WindowState, 'id' | 'zIndex' | 'isMinimiz
     height: 360,
     minWidth: 300,
     minHeight: 240,
-    icon: '/icons/recycle-bin.svg',
+    icon: '/icons/recycle-bin.png',
   },
   'my-documents': {
     appId: 'my-documents',
@@ -93,7 +93,7 @@ const APP_DEFAULTS: Record<AppId, Omit<WindowState, 'id' | 'zIndex' | 'isMinimiz
     height: 420,
     minWidth: 300,
     minHeight: 240,
-    icon: '/icons/my-documents.svg',
+    icon: '/icons/my-documents.png',
   },
   clippy: {
     appId: 'clippy',
@@ -115,7 +115,7 @@ const APP_DEFAULTS: Record<AppId, Omit<WindowState, 'id' | 'zIndex' | 'isMinimiz
     height: 320,
     minWidth: 240,
     minHeight: 320,
-    icon: '/icons/calculator.svg',
+    icon: '/icons/calculator.png',
   },
   'file-explorer': {
     appId: 'file-explorer',
@@ -126,7 +126,7 @@ const APP_DEFAULTS: Record<AppId, Omit<WindowState, 'id' | 'zIndex' | 'isMinimiz
     height: 460,
     minWidth: 400,
     minHeight: 300,
-    icon: '/icons/file-explorer.svg',
+    icon: '/icons/file-explorer.png',
   },
 }
 
