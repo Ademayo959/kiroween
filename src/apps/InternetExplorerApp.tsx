@@ -443,7 +443,7 @@ function GoogleToolbar({ onNavigate, currentPage }: { onNavigate(url: string): v
       padding: '0 12px',
     }}>
       <div style={{ display: 'flex' }}>
-        {links.map((link, i) => {
+        {links.map((link) => {
           const active = (link.label === 'Search' && isSearch)
           return (
             <button key={link.label} onClick={() => link.url && onNavigate(link.url)} style={{
