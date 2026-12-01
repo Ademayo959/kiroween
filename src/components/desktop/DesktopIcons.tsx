@@ -5,12 +5,13 @@ interface DesktopIcon {
   id: AppId
   label: string
   iconSrc: string
+  shortcut?: boolean
   col: number
   row: number
 }
 
 const COL_W = 80
-const ROW_H = 80
+const ROW_H = 76
 const PAD_X = 10
 const PAD_Y = 10
 
@@ -73,19 +74,41 @@ function DesktopIconItem({
       onClick={onClick}
       onDoubleClick={onDoubleClick}
     >
-      <img
-        src={icon.iconSrc}
-        alt={icon.label}
-        width={36}
-        height={36}
-        draggable={false}
-        style={{
-          filter: isSelected
-            ? 'brightness(0.75) saturate(0.8) sepia(0.3)'
-            : 'drop-shadow(1px 2px 3px rgba(0,0,0,0.6))',
-          imageRendering: 'crisp-edges',
-        }}
-      />
+      {/* Icon + optional shortcut arrow overlay */}
+      <div className="relative" style={{ width: 28, height: 28 }}>
+        <img
+          src={icon.iconSrc}
+          alt={icon.label}
+          width={28}
+          height={28}
+          draggable={false}
+          style={{
+            filter: isSelected
+              ? 'brightness(0.75) saturate(0.8) sepia(0.3)'
+              : 'drop-shadow(1px 2px 3px rgba(0,0,0,0.6))',
+            imageRendering: 'crisp-edges',
+            display: 'block',
+          }}
+        />
+        {icon.shortcut && (
+          <img
+            src="/icons/shortcut-arrow.svg"
+            alt=""
+            aria-hidden="true"
+            width={12}
+            height={12}
+            draggable={false}
+            style={{
+              position: 'absolute',
+              bottom: 0,
+              left: 0,
+              imageRendering: 'crisp-edges',
+              pointerEvents: 'none',
+            }}
+          />
+        )}
+      </div>
+
       <span
         className="text-[11px] text-center leading-tight"
         style={{
