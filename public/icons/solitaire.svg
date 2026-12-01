@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+  <defs>
+    <linearGradient id="card1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#E8E8F0"/>
+    </linearGradient>
+  </defs>
+  <!-- Back card (blue) -->
+  <rect x="6" y="10" width="26" height="34" rx="2" fill="#2850B8" stroke="#1030A0" stroke-width="0.8"/>
+  <rect x="8" y="12" width="22" height="30" rx="1" fill="#3060D0" stroke="#2040A0" stroke-width="0.5"/>
+  <!-- Card pattern -->
+  <line x1="10" y1="14" x2="28" y2="40" stroke="#4070E0" stroke-width="0.5" opacity="0.5"/>
+  <line x1="14" y1="12" x2="30" y2="40" stroke="#4070E0" stroke-width="0.5" opacity="0.5"/>
+  <!-- Front card (white) -->
+  <rect x="16" y="6" width="26" height="34" rx="2" fill="url(#card1)" stroke="#C0C0C8" stroke-width="0.8"/>
+  <!-- Red heart suit -->
+  <path d="M29 16 C29 13 25 13 25 16 C25 13 21 13 21 16 C21 20 25 24 25 24 C25 24 29 20 29 16 Z" fill="#D02020"/>
+  <!-- Corner numbers -->
+  <text x="18" y="22" font-size="6" font-family="Georgia, serif" fill="#D02020" font-weight="bold">A</text>
+  <text x="38" y="36" font-size="6" font-family="Georgia, serif" fill="#D02020" font-weight="bold" transform="rotate(180 38 36)">A</text>
+</svg>

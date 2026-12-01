@@ -16,14 +16,16 @@ const PAD_X = 10
 const PAD_Y = 10
 
 const ICONS: DesktopIcon[] = [
-  { id: 'my-documents',      label: 'My Documents',      iconSrc: '/icons/my-documents.svg',      shortcut: false, col: 0, row: 0 },
-  { id: 'my-computer',       label: 'My Computer',       iconSrc: '/icons/my-computer.svg',       shortcut: false, col: 0, row: 1 },
-  { id: 'file-explorer',     label: 'My Files',          iconSrc: '/icons/file-explorer.svg',     shortcut: true,  col: 0, row: 2 },
-  { id: 'internet-explorer', label: 'Internet Explorer', iconSrc: '/icons/internet-explorer.svg', shortcut: true,  col: 0, row: 3 },
-  { id: 'recycle-bin',       label: 'Recycle Bin',       iconSrc: '/icons/recycle-bin.svg',       shortcut: false, col: 0, row: 4 },
-  { id: 'notepad',           label: 'Notepad',           iconSrc: '/icons/notepad.svg',           shortcut: true,  col: 0, row: 5 },
-  { id: 'calculator',        label: 'Calculator',        iconSrc: '/icons/calculator.svg',        shortcut: true,  col: 0, row: 6 },
-  { id: 'clippy',            label: 'Clippy (AI)',       iconSrc: '/icons/clippy.svg',            shortcut: true,  col: 0, row: 7 },
+  { id: 'my-documents',      label: 'My Documents',      iconSrc: '/icons/my-documents.png',      col: 0, row: 0 },
+  { id: 'my-computer',       label: 'My Computer',       iconSrc: '/icons/my-computer.png',       col: 0, row: 1 },
+  { id: 'file-explorer',     label: 'My Files',          iconSrc: '/icons/file-explorer.png',     col: 0, row: 2 },
+  { id: 'internet-explorer', label: 'Internet Explorer', iconSrc: '/icons/internet-explorer.png', col: 0, row: 3 },
+  { id: 'recycle-bin',       label: 'Recycle Bin',       iconSrc: '/icons/recycle-bin.png',       col: 0, row: 4 },
+  { id: 'notepad',           label: 'Notepad',           iconSrc: '/icons/notepad.png',           col: 0, row: 5 },
+  { id: 'calculator',        label: 'Calculator',        iconSrc: '/icons/calculator.png',        col: 0, row: 6 },
+  { id: 'clippy',            label: 'Clippy (AI)',       iconSrc: '/icons/clippy.svg',            col: 0, row: 7 },
+  { id: 'winamp',            label: 'Winamp',            iconSrc: '/icons/winamp.svg',            col: 1, row: 0 },
+  { id: 'solitaire',         label: 'Solitaire',         iconSrc: '/icons/solitaire.svg',         col: 1, row: 1 },
 ]
 
 export default function DesktopIcons() {

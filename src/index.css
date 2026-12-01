@@ -26,6 +26,95 @@
   --xp-text: #000000;
   --xp-text-white: #FFFFFF;
   --xp-shadow: rgba(0, 0, 0, 0.5);
+
+  /* ── Sampled-from-XP taskbar colours ── */
+  --taskbar:      linear-gradient(to bottom, #3d87e6 0px, #3578df 1px, #2664da 2px, #2358d6 4px, #245edc 50%, #2663e0 85%, #245edc 93%, #1c49b5 100%);
+  --start:        linear-gradient(to bottom, #0d380e 0px, #266f26 1px, #238823 3px, #168716 50%, #178b17 85%, #166117 100%);
+  --start-active: linear-gradient(to bottom, #166117 0px, #178b17 15%, #168716 50%, #238823 97%, #266f26 99%, #0d380e 100%);
+  --tray:         linear-gradient(to bottom, #1085dd 0px, #17b0f2 1px, #149bed 3px, #0d8dea 50%, #0fa3f2 90%, #0f71d3 100%);
+}
+
+/* ── Windows XP Cursor Pack ─────────────────────────────────────────────────
+   Source: na0miluv/modernXP-cursor-theme (pixel-perfect XP SVG cursors)
+   Strategy: set specific cursors first with high specificity, then fall back
+   to default arrow on everything else. No !important needed on specifics.
+──────────────────────────────────────────────────────────────────────────── */
+
+/* Pointer / hand — links and buttons */
+a[href],
+button:not([disabled]),
+[role="button"],
+select,
+label[for] {
+  cursor: url('/cursors/pointer.svg') 14 0, pointer;
+}
+
+/* Text / I-beam — editable content */
+input:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+textarea,
+[contenteditable="true"] {
+  cursor: url('/cursors/text.svg') 16 16, text;
+}
+
+/* Disabled elements */
+button[disabled],
+input[disabled],
+[aria-disabled="true"] {
+  cursor: url('/cursors/not-allowed.svg') 16 16, not-allowed;
+}
+
+/* Tailwind / inline resize cursors — XPWindow uses these class names */
+.cursor-n-resize  { cursor: url('/cursors/size_ver.svg') 16 16, n-resize !important; }
+.cursor-s-resize  { cursor: url('/cursors/size_ver.svg') 16 16, s-resize !important; }
+.cursor-e-resize  { cursor: url('/cursors/size_hor.svg') 16 16, e-resize !important; }
+.cursor-w-resize  { cursor: url('/cursors/size_hor.svg') 16 16, w-resize !important; }
+.cursor-ne-resize { cursor: url('/cursors/top_right_corner.svg') 16 16, ne-resize !important; }
+.cursor-nw-resize { cursor: url('/cursors/top_left_corner.svg')  16 16, nw-resize !important; }
+.cursor-se-resize { cursor: url('/cursors/bottom_right_corner.svg') 16 16, se-resize !important; }
+.cursor-sw-resize { cursor: url('/cursors/bottom_left_corner.svg')  16 16, sw-resize !important; }
+.cursor-move      { cursor: url('/cursors/fleur.svg') 16 16, move !important; }
+.cursor-crosshair { cursor: url('/cursors/crosshair.svg') 16 16, crosshair !important; }
+.cursor-wait      { cursor: url('/cursors/wait.svg') 16 16, wait !important; }
+.cursor-progress  { cursor: url('/cursors/progress.svg') 2 2, progress !important; }
+.cursor-help      { cursor: url('/cursors/help.svg') 2 2, help !important; }
+.cursor-not-allowed { cursor: url('/cursors/not-allowed.svg') 16 16, not-allowed !important; }
+.cursor-zoom-in   { cursor: url('/cursors/zoom-in.svg') 10 10, zoom-in !important; }
+.cursor-zoom-out  { cursor: url('/cursors/zoom-out.svg') 10 10, zoom-out !important; }
+.cursor-grab      { cursor: url('/cursors/openhand.svg') 16 16, grab !important; }
+.cursor-text      { cursor: url('/cursors/text.svg') 16 16, text !important; }
+.cursor-default   { cursor: url('/cursors/default.svg') 0 0, default !important; }
+
+/* Inline style attribute overrides for dynamically set cursors */
+[style*="cursor: move"], [style*="cursor:move"]             { cursor: url('/cursors/fleur.svg') 16 16, move !important; }
+[style*="cursor: grab"], [style*="cursor:grab"]             { cursor: url('/cursors/openhand.svg') 16 16, grab !important; }
+[style*="cursor: n-resize"]  { cursor: url('/cursors/size_ver.svg') 16 16, n-resize !important; }
+[style*="cursor: s-resize"]  { cursor: url('/cursors/size_ver.svg') 16 16, s-resize !important; }
+[style*="cursor: e-resize"]  { cursor: url('/cursors/size_hor.svg') 16 16, e-resize !important; }
+[style*="cursor: w-resize"]  { cursor: url('/cursors/size_hor.svg') 16 16, w-resize !important; }
+[style*="cursor: ne-resize"] { cursor: url('/cursors/top_right_corner.svg') 16 16, ne-resize !important; }
+[style*="cursor: nw-resize"] { cursor: url('/cursors/top_left_corner.svg')  16 16, nw-resize !important; }
+[style*="cursor: se-resize"] { cursor: url('/cursors/bottom_right_corner.svg') 16 16, se-resize !important; }
+[style*="cursor: sw-resize"] { cursor: url('/cursors/bottom_left_corner.svg')  16 16, sw-resize !important; }
+[style*="cursor: not-allowed"] { cursor: url('/cursors/not-allowed.svg') 16 16, not-allowed !important; }
+[style*="cursor: wait"]      { cursor: url('/cursors/wait.svg') 16 16, wait !important; }
+[style*="cursor: text"]      { cursor: url('/cursors/text.svg') 16 16, text !important; }
+[style*="cursor: crosshair"] { cursor: url('/cursors/crosshair.svg') 16 16, crosshair !important; }
+[style*="cursor: zoom-in"]   { cursor: url('/cursors/zoom-in.svg') 10 10, zoom-in !important; }
+[style*="cursor: zoom-out"]  { cursor: url('/cursors/zoom-out.svg') 10 10, zoom-out !important; }
+[style*="cursor: default"]   { cursor: url('/cursors/default.svg') 0 0, default !important; }
+
+/* Default arrow — catch-all, applied last so specifics above win */
+html, body, #root, div, span, img, svg, section, main, nav, header, footer,
+ul, li, table, thead, tbody, tr, th, td, form, fieldset {
+  cursor: url('/cursors/default.svg') 0 0, default;
+}
+
+/* Start button hover/active */
+.xp-start-btn:hover {
+  filter: brightness(1.1);
+}
+.xp-start-btn:active {
+  filter: brightness(0.95);
 }
 
 html, body, #root {

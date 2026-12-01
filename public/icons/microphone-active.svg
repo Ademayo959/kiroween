@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+  <defs>
+    <linearGradient id="micBodyA" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#E04040"/>
+      <stop offset="40%" stop-color="#C02828"/>
+      <stop offset="100%" stop-color="#901010"/>
+    </linearGradient>
+    <linearGradient id="micShineA" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="rgba(255,255,255,0.5)"/>
+      <stop offset="50%" stop-color="rgba(255,255,255,0.1)"/>
+      <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
+    </linearGradient>
+    <linearGradient id="micBaseA" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#C0C0C8"/>
+      <stop offset="100%" stop-color="#787888"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Glow ring behind capsule -->
+  <ellipse cx="24" cy="15" rx="11" ry="13" fill="rgba(220,40,40,0.18)"/>
+
+  <!-- Mic capsule body — red when active -->
+  <rect x="17" y="4" width="14" height="22" rx="7" fill="url(#micBodyA)" stroke="#801010" stroke-width="0.8"/>
+  <!-- Capsule shine -->
+  <rect x="19" y="5" width="5" height="20" rx="2.5" fill="url(#micShineA)"/>
+  <!-- Grille lines -->
+  <line x1="17" y1="12" x2="31" y2="12" stroke="#801010" stroke-width="0.5" opacity="0.5"/>
+  <line x1="17" y1="16" x2="31" y2="16" stroke="#801010" stroke-width="0.5" opacity="0.5"/>
+  <line x1="17" y1="20" x2="31" y2="20" stroke="#801010" stroke-width="0.5" opacity="0.5"/>
+
+  <!-- Arc -->
+  <path d="M11 24 Q11 36 24 36 Q37 36 37 24" fill="none" stroke="url(#micBaseA)" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Pole -->
+  <line x1="24" y1="36" x2="24" y2="42" stroke="url(#micBaseA)" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Base -->
+  <rect x="16" y="41" width="16" height="3" rx="1.5" fill="url(#micBaseA)" stroke="#606070" stroke-width="0.6"/>
+
+  <!-- Recording indicator dot -->
+  <circle cx="38" cy="8" r="5" fill="#FF3030"/>
+  <circle cx="38" cy="8" r="3" fill="#FF6060"/>
+  <circle cx="37" cy="7" r="1.2" fill="rgba(255,255,255,0.7)"/>
+</svg>
