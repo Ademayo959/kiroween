@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { AnimatePresence } from 'framer-motion'
 import { useSystemStore } from '../../store/systemStore'
 import { useWindowStore } from '../../store/windowStore'
@@ -9,6 +9,8 @@ export default function Taskbar() {
   const { windows, focusWindow, restoreWindow, minimizeWindow } = useWindowStore()
   const startMenuOpen = useSystemStore((s) => s.startMenuOpen)
   const [time, setTime] = useState(new Date())
+  const [networkConnected, setNetworkConnected] = useState(true)
+  const [muted, setMuted] = useState(false)
 
   useEffect(() => {
     const t = setInterval(() => setTime(new Date()), 1000)
@@ -128,8 +130,44 @@ export default function Taskbar() {
             boxShadow: 'inset 1px 0 0 rgba(255,255,255,0.35)',
           }}
         >
-          <span style={{ fontSize: 12 }} title="Network">📶</span>
-          <span style={{ fontSize: 12 }} title="Volume">🔊</span>
+          <button
+            type="button"
+            aria-label={networkConnected ? 'Network connected' : 'Network disconnected'}
+            aria-pressed={!networkConnected}
+            title={networkConnected ? 'Network connected' : 'Network disconnected'}
+            onClick={() => setNetworkConnected((connected) => !connected)}
+            style={trayButtonStyle}
+          >
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path d="M2 3.25h8.25v6.5H2z" fill="#EAF4FF" stroke="#174A83" strokeWidth=".8" />
+              <path d="M3 4.2h6.25v4.6H3z" fill={networkConnected ? '#4D9EEB' : '#8996A4'} />
+              <path d="M5 10v1.25m2.2-1.25v1.25M4.2 11.4H8" stroke="#EAF4FF" strokeWidth=".8" />
+              <path d="M9.2 6.2h4.75v5.3H9.2z" fill="#EAF4FF" stroke="#174A83" strokeWidth=".8" />
+              <path d="M10 7h3.15v3.75H10z" fill={networkConnected ? '#4D9EEB' : '#8996A4'} />
+              <path d="M10.9 11.6h1.4" stroke="#EAF4FF" strokeWidth=".8" />
+              {!networkConnected && <path d="m4 4 9 8" stroke="#D43A32" strokeWidth="1.4" />}
+            </svg>
+          </button>
+          <button
+            type="button"
+            aria-label={muted ? 'Unmute volume' : 'Mute volume'}
+            aria-pressed={muted}
+            title={muted ? 'Muted' : 'Volume'}
+            onClick={() => setMuted((value) => !value)}
+            style={trayButtonStyle}
+          >
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path d="M1.5 6h3l4-3v10l-4-3h-3z" fill="#F4F7FF" stroke="#174A83" strokeWidth=".8" />
+              {muted ? (
+                <path d="m10 5.5 4 5m0-5-4 5" stroke="#FFF" strokeWidth="1.5" />
+              ) : (
+                <>
+                  <path d="M10 5.3a4 4 0 0 1 0 5.4" stroke="#FFF" strokeWidth="1.2" />
+                  <path d="M11.8 3.7a6.5 6.5 0 0 1 0 8.6" stroke="#D8EDFF" strokeWidth="1" />
+                </>
+              )}
+            </svg>
+          </button>
           <span
             style={{
               fontFamily: 'Tahoma, sans-serif',
@@ -146,4 +184,17 @@ export default function Taskbar() {
       </div>
     </>
   )
+}
+
+const trayButtonStyle: CSSProperties = {
+  width: 18,
+  height: 20,
+  padding: 0,
+  border: 0,
+  background: 'transparent',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  flexShrink: 0,
+  cursor: 'pointer',
 }

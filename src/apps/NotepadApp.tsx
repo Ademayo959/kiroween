@@ -8,7 +8,7 @@ interface NotepadMenu {
 
 const MENU_ITEMS: NotepadMenu = {
   File: ['New', 'Open...', 'Save', 'Save As...', 'Page Setup...', 'Print...'],
-  Edit: ['Undo', 'Cut', 'Copy', 'Paste', 'Delete', 'Select All', 'Time/Date'],
+  Edit: ['Undo', 'Cut', 'Copy', 'Paste', 'Delete', 'Select All', 'Time/Date', 'Dictate'],
   Format: ['Word Wrap', 'Font...'],
   View: ['Status Bar'],
   Help: ['Help Topics', 'About Notepad'],
@@ -119,16 +119,18 @@ export default function NotepadApp() {
 
       {/* ── Menu bar ── */}
       <div
-        className="flex items-center h-[20px] border-b border-[#D4D0C8] relative"
+        className="flex items-center gap-[2px] h-[22px] border-b border-[#D4D0C8] relative flex-shrink-0"
         style={{ background: '#ECE9D8' }}
         onClick={(e) => e.stopPropagation()}
       >
         {Object.keys(MENU_ITEMS).map((menu) => (
-          <div key={menu} className="relative">
+          <div key={menu} className="relative flex-shrink-0">
             <button
-              className={`px-2.5 h-[20px] text-[11px] ${
+              type="button"
+              className={`h-[21px] text-[11px] whitespace-nowrap ${
                 openMenu === menu ? 'bg-[#3160C8] text-white' : 'text-black hover:bg-[#D4D0C8]'
               }`}
+              style={{ padding: '0 7px', flexShrink: 0 }}
               onClick={() => setOpenMenu(openMenu === menu ? null : menu)}
               onMouseEnter={() => openMenu && setOpenMenu(menu)}
             >
@@ -140,21 +142,25 @@ export default function NotepadApp() {
               <motion.div
                 initial={{ opacity: 0, y: -2 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="absolute top-[20px] left-0 min-w-[160px] z-50"
+                className="absolute top-[21px] left-0 min-w-[160px] z-50"
                 style={{
                   background: '#F5F4EA',
                   border: '1px solid #808080',
                   boxShadow: '2px 2px 4px rgba(0,0,0,0.3)',
                 }}
               >
-                {MENU_ITEMS[menu].map((item) => (
+                {MENU_ITEMS[menu]
+                  .filter((item) => item !== 'Dictate' || voiceSupported)
+                  .map((item) => (
                   <button
                     key={item}
+                    type="button"
                     className="block w-full text-left px-6 py-[3px] text-[11px] hover:bg-[#3160C8] hover:text-white whitespace-nowrap"
                     onClick={() => {
                       if (item === 'New') { handleChange('') }
                       if (item === 'About Notepad') setShowAbout(true)
                       if (item === 'Word Wrap') setWordWrap((w) => !w)
+                      if (item === 'Dictate') toggleDictation()
                       if (item === 'Time/Date') {
                         const now = new Date()
                         handleDictationChunk(now.toLocaleTimeString() + ' ' + now.toLocaleDateString())
@@ -162,45 +168,15 @@ export default function NotepadApp() {
                       setOpenMenu(null)
                     }}
                   >
-                    {item}
+                    {item === 'Dictate' && listening ? 'Stop Dictation' : item}
                     {item === 'Word Wrap' && wordWrap ? ' ✓' : ''}
+                    {item === 'Dictate' && listening ? ' ✓' : ''}
                   </button>
-                ))}
+                  ))}
               </motion.div>
             )}
           </div>
         ))}
-
-        {/* Dictate button — right-aligned in menu bar */}
-        {voiceSupported && (
-          <div className="ml-auto flex items-center pr-1">
-            <button
-              onClick={toggleDictation}
-              title={listening ? 'Stop dictating (recording...)' : 'Dictate — speak to type'}
-              className="flex items-center gap-1 h-[18px] px-1.5 text-[10px] transition-all"
-              style={{
-                background: listening
-                  ? 'linear-gradient(180deg, #E04040, #B02020)'
-                  : 'linear-gradient(180deg, #FFFFFF, #D8D4C8)',
-                border: `1px solid ${listening ? '#901010' : '#909090'}`,
-                borderRadius: 2,
-                color: listening ? '#FFFFFF' : '#333333',
-                boxShadow: listening
-                  ? 'inset 0 1px 0 rgba(255,255,255,0.3), 0 0 4px rgba(220,40,40,0.4)'
-                  : 'inset 0 1px 0 rgba(255,255,255,0.8)',
-              }}
-            >
-              <img
-                src={listening ? '/icons/microphone-active.svg' : '/icons/microphone.svg'}
-                width={12}
-                height={12}
-                alt=""
-                style={{ imageRendering: 'crisp-edges' }}
-              />
-              <span>{listening ? 'Stop' : 'Dictate'}</span>
-            </button>
-          </div>
-        )}
       </div>
 
       {/* ── Dictation status bar ── */}
@@ -259,13 +235,13 @@ export default function NotepadApp() {
         <span className="text-[10px] text-[#555]">
           {text.length} chars · {text.split(/\s+/).filter(Boolean).length} words
         </span>
-        {voiceSupported && (
+        {listening && (
           <span className="text-[10px] text-[#555] flex items-center gap-1">
             <img
-              src={listening ? '/icons/microphone-active.svg' : '/icons/microphone.svg'}
+              src="/icons/microphone-active.svg"
               width={10} height={10} alt=""
             />
-            {listening ? 'Recording...' : 'Dictation ready'}
+            Recording
           </span>
         )}
       </div>
