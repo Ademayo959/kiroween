@@ -9,6 +9,8 @@ export type AppId =
   | 'clippy'
   | 'calculator'
   | 'file-explorer'
+  | 'winamp'
+  | 'solitaire'
 
 export interface WindowState {
   id: string
@@ -127,6 +129,28 @@ const APP_DEFAULTS: Record<AppId, Omit<WindowState, 'id' | 'zIndex' | 'isMinimiz
     minWidth: 400,
     minHeight: 300,
     icon: '/icons/file-explorer.png',
+  },
+  winamp: {
+    appId: 'winamp',
+    title: 'Winamp',
+    x: 420,
+    y: 80,
+    width: 275,
+    height: 116,
+    minWidth: 275,
+    minHeight: 116,
+    icon: '/icons/winamp.svg',
+  },
+  solitaire: {
+    appId: 'solitaire',
+    title: 'Solitaire',
+    x: 180,
+    y: 60,
+    width: 680,
+    height: 500,
+    minWidth: 580,
+    minHeight: 420,
+    icon: '/icons/solitaire.svg',
   },
 }
 

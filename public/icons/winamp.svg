@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+  <defs>
+    <linearGradient id="wbg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2A2A2A"/>
+      <stop offset="100%" stop-color="#111111"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="44" height="44" rx="4" fill="url(#wbg)" stroke="#444" stroke-width="0.8"/>
+  <!-- Winamp logo W shape -->
+  <path d="M8 14 L13 32 L18 20 L23 32 L28 20 L33 32 L38 14" fill="none" stroke="#E8A020" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  <!-- WINAMP text hint -->
+  <rect x="8" y="36" width="32" height="6" rx="1" fill="#1A1A1A"/>
+  <text x="24" y="41" text-anchor="middle" font-size="5" font-family="Arial Black, sans-serif" font-weight="900" fill="#E8A020" letter-spacing="1">WINAMP</text>
+</svg>

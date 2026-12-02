@@ -23,6 +23,8 @@ const ICONS: DesktopIcon[] = [
   { id: 'notepad',           label: 'Notepad',           iconSrc: '/icons/notepad.png',           col: 0, row: 5 },
   { id: 'calculator',        label: 'Calculator',        iconSrc: '/icons/calculator.png',        col: 0, row: 6 },
   { id: 'clippy',            label: 'Clippy (AI)',       iconSrc: '/icons/clippy.svg',            col: 0, row: 7 },
+  { id: 'winamp',            label: 'Winamp',            iconSrc: '/icons/winamp.svg',            col: 1, row: 0 },
+  { id: 'solitaire',         label: 'Solitaire',         iconSrc: '/icons/solitaire.svg',         col: 1, row: 1 },
 ]
 
 export default function DesktopIcons() {
