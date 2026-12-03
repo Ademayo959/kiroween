@@ -169,6 +169,7 @@ export default function XPWindow({ windowData, children, taskbarHeight = 30 }: X
 
   return (
     <motion.div
+      data-xp-window="true"
       initial={{ opacity: 0, scale: 0.95 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.15, ease: 'easeOut' }}

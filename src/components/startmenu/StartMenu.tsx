@@ -16,7 +16,7 @@ const RECENT: RecentItem[] = [
   { id: 'file-explorer',     label: 'My Documents',    iconSrc: '/icons/my-documents.png'  },
   { id: 'my-computer',       label: 'My Computer',     iconSrc: '/icons/my-computer.png'   },
   { id: 'calculator',        label: 'Calculator',      iconSrc: '/icons/calculator.png'    },
-  { id: 'clippy',            label: 'Clippy (AI)',     iconSrc: '/icons/clippy.svg'         },
+  { id: 'clippy',            label: 'Clippy (AI)',     iconSrc: '/icons/clippy.png'         },
 ]
 
 // ── Right column ─────────────────────────────────────────────────────────

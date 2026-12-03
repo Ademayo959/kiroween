@@ -73,6 +73,35 @@ export function getNode(id: string): FsNode | undefined {
   return nodes[id]
 }
 
+export function createFile(parentId: string, name: string, content = ''): FsNode | undefined {
+  const parent = nodes[parentId]
+  if (!parent?.children || parent.children.some((id) => nodes[id]?.name.toLowerCase() === name.toLowerCase())) return undefined
+  const id = `file-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
+  const file = add({ id, name, type: 'file', parentId, icon: '/icons/notepad.png', content, size: `${Math.max(1, Math.ceil(content.length / 1024))} KB`, modified: new Date().toLocaleDateString() })
+  parent.children.push(id)
+  window.dispatchEvent(new Event('filesystemchange'))
+  return file
+}
+
+export function createFolder(parentId: string, name: string): FsNode | undefined {
+  const parent = nodes[parentId]
+  if (!parent?.children || parent.children.some((id) => nodes[id]?.name.toLowerCase() === name.toLowerCase())) return undefined
+  const id = `folder-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
+  const folder = add({ id, name, type: 'folder', parentId, icon: '/icons/folder.png', children: [], modified: new Date().toLocaleDateString() })
+  parent.children.push(id)
+  window.dispatchEvent(new Event('filesystemchange'))
+  return folder
+}
+
+export function updateFile(id: string, content: string): void {
+  const file = nodes[id]
+  if (!file || file.type !== 'file') return
+  file.content = content
+  file.size = `${Math.max(1, Math.ceil(content.length / 1024))} KB`
+  file.modified = new Date().toLocaleDateString()
+  window.dispatchEvent(new Event('filesystemchange'))
+}
+
 /** List the direct children of a node ID. */
 export function listChildren(id: string): FsNode[] {
   const node = nodes[id]

@@ -1,9 +1,11 @@
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useEffect } from 'react'
 import {
-  getNode, listChildren, getDisplayPath,
+  getNode, listChildren, getDisplayPath, createFile, createFolder,
   emptyRecycleBin, restoreFromRecycleBin,
   type FsNode,
 } from '../store/fileSystem'
+import { useWindowStore } from '../store/windowStore'
+import { useNotepadStore } from '../store/notepadStore'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Props
@@ -35,6 +37,7 @@ const TASK_CONFIG: Record<LocationType, TaskGroup[]> = {
       title: 'File and Folder Tasks',
       tasks: [
         { label: 'Make a new folder',        icon: '/icons/toolbar-new-folder.png', action: 'new-folder' },
+        { label: 'Create a text document',   icon: '/icons/notepad.png', action: 'new-text' },
         { label: 'Publish this folder to the Web', icon: '/icons/internet-explorer.png' },
         { label: 'Share this folder',         icon: '/icons/my-network.png' },
       ],
@@ -91,10 +94,19 @@ const TASK_CONFIG: Record<LocationType, TaskGroup[]> = {
 // Main component
 // ─────────────────────────────────────────────────────────────────────────────
 export default function FileExplorerApp({ root = 'my-docs' }: FileExplorerAppProps) {
+  const openWindow = useWindowStore((s) => s.openWindow)
+  const openNote = useNotepadStore((s) => s.openFile)
+  const [, refresh] = useState(0)
   const [history, setHistory] = useState<string[]>([root])
   const [histIdx, setHistIdx] = useState(0)
   const [selected, setSelected] = useState<string | null>(null)
   const [view, setView] = useState<'icons' | 'list' | 'details'>('icons')
+
+  useEffect(() => {
+    const update = () => refresh((v) => v + 1)
+    window.addEventListener('filesystemchange', update)
+    return () => window.removeEventListener('filesystemchange', update)
+  })
 
   const currentId   = history[histIdx]
   const currentNode = getNode(currentId)
@@ -118,10 +130,28 @@ export default function FileExplorerApp({ root = 'my-docs' }: FileExplorerAppPro
 
   const handleDoubleClick = (node: FsNode) => {
     if (node.type === 'folder' || node.type === 'drive') navigate(node.id)
+    else if (node.type === 'file' && node.content !== undefined) { openNote(node.id); openWindow('notepad') }
   }
 
   const handleTask = (action?: string) => {
     if (!action) return
+    if (action === 'new-folder') {
+      const name = window.prompt('Name the new folder:', 'New Folder')
+      if (name?.trim()) {
+        const folder = createFolder(currentId, name.trim())
+        if (!folder) window.alert('An item with that name already exists here.')
+      }
+      return
+    }
+    if (action === 'new-text') {
+      const name = window.prompt('Name the new text document:', 'New Text Document.txt')
+      if (name?.trim()) {
+        const file = createFile(currentId, name.trim().toLowerCase().endsWith('.txt') ? name.trim() : `${name.trim()}.txt`)
+        if (file) { openNote(file.id); openWindow('notepad') }
+        else window.alert('A file with that name already exists here.')
+      }
+      return
+    }
     if (action === 'empty-bin')   { emptyRecycleBin(); setSelected(null) }
     if (action === 'restore-all' && selected) { restoreFromRecycleBin(selected); setSelected(null) }
     if (action.startsWith('nav:')) navigate(action.slice(4))

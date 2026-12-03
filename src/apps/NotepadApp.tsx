@@ -1,6 +1,7 @@
 import { useState, useRef, useCallback, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useNotepadStore } from '../store/notepadStore'
+import { createFile, listChildren } from '../store/fileSystem'
 
 interface NotepadMenu {
   [key: string]: string[]
@@ -76,16 +77,32 @@ function useDictation(onChunk: (text: string) => void) {
 
 // ── Notepad ───────────────────────────────────────────────────────────────────
 export default function NotepadApp() {
-  const [text, setText] = useState('')
+  const sharedText = useNotepadStore((s) => s.content)
+  const activeFileId = useNotepadStore((s) => s.fileId)
+  const saveFile = useNotepadStore((s) => s.save)
+  const openFile = useNotepadStore((s) => s.openFile)
+  const newFile = useNotepadStore((s) => s.newFile)
+  const [text, setText] = useState(sharedText)
   const [openMenu, setOpenMenu] = useState<string | null>(null)
   const [wordWrap, setWordWrap] = useState(true)
   const [showAbout, setShowAbout] = useState(false)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const setNotepadContent = useNotepadStore((s) => s.setContent)
 
+  useEffect(() => { setText(sharedText) }, [sharedText, activeFileId])
+
   const handleChange = (val: string) => {
     setText(val)
     setNotepadContent(val)
+  }
+
+  const saveAs = () => {
+    const name = window.prompt('Save this note as:', 'New Text Document.txt')
+    if (!name?.trim()) return
+    const filename = name.trim().toLowerCase().endsWith('.txt') ? name.trim() : `${name.trim()}.txt`
+    const file = createFile('my-docs', filename, text)
+    if (file) openFile(file.id)
+    else window.alert('A file with that name already exists in My Documents.')
   }
 
   const textRef = useRef(text)
@@ -157,7 +174,17 @@ export default function NotepadApp() {
                     type="button"
                     className="block w-full text-left px-6 py-[3px] text-[11px] hover:bg-[#3160C8] hover:text-white whitespace-nowrap"
                     onClick={() => {
-                      if (item === 'New') { handleChange('') }
+                      if (item === 'New') { newFile(); handleChange('') }
+                      if (item === 'Save') { if (activeFileId) saveFile(); else saveAs() }
+                      if (item === 'Save As...') saveAs()
+                      if (item === 'Open...') {
+                        const name = window.prompt('Enter a note name from My Documents:', 'notes.txt')
+                        if (name) {
+                          const file = listChildren('my-docs').find((node) => node.name.toLowerCase() === name.trim().toLowerCase() && node.type === 'file')
+                          if (file) openFile(file.id)
+                          else window.alert('That file was not found in My Documents.')
+                        }
+                      }
                       if (item === 'About Notepad') setShowAbout(true)
                       if (item === 'Word Wrap') setWordWrap((w) => !w)
                       if (item === 'Dictate') toggleDictation()
