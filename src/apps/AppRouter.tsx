@@ -7,6 +7,7 @@ import ClippyApp from './ClippyApp'
 import WinampApp from './WinampApp'
 import SolitaireApp from './SolitaireApp'
 import PlaceholderApp from './PlaceholderApp'
+import CommandPromptApp from './CommandPromptApp'
 
 export default function AppRouter({ appId }: { appId: AppId }) {
   switch (appId) {
@@ -20,6 +21,7 @@ export default function AppRouter({ appId }: { appId: AppId }) {
     case 'clippy':         return <ClippyApp />
     case 'winamp':         return <WinampApp />
     case 'solitaire':      return <SolitaireApp />
+    case 'cmd':            return <CommandPromptApp />
     default:
       return <PlaceholderApp icon="/icons/my-computer.png" title="Unknown Application" description="This app hasn't been built yet." />
   }

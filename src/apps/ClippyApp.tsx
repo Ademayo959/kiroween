@@ -3,78 +3,12 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { streamChat, parseActions, type Message } from '../lib/gemini'
 import { useNotepadStore } from '../store/notepadStore'
 import { useWindowStore, type AppId } from '../store/windowStore'
-// ── Clippy SVG character ──────────────────────────────────────────────────────
+// Classic Office Assistant artwork, with only a restrained idle/thinking motion.
 function ClippyCharacter({ thinking, speaking }: { thinking: boolean; speaking: boolean }) {
-  return (
-    <svg viewBox="0 0 80 100" width="72" height="90" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <linearGradient id="cg1" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#F0D858" />
-          <stop offset="100%" stopColor="#C8960C" />
-        </linearGradient>
-      </defs>
-      {/* Outer loop */}
-      <path d="M40 8 C22 8 16 20 16 32 C16 52 32 68 40 76 C48 68 64 52 64 32 C64 20 58 8 40 8 Z"
-        fill="none" stroke="url(#cg1)" strokeWidth="6" strokeLinecap="round" />
-      {/* Inner loop */}
-      <path d="M40 18 C30 18 26 26 26 34 C26 48 36 60 40 66 C44 60 54 48 54 34 C54 26 50 18 40 18 Z"
-        fill="none" stroke="url(#cg1)" strokeWidth="4.5" strokeLinecap="round" />
-      {/* Face */}
-      <ellipse cx="40" cy="38" rx="12" ry="10" fill="#FFFAE8" opacity="0.9" />
-      {/* Eyes */}
-      <circle cx="36" cy="36" r="2.5" fill="#2C2C2C" />
-      <circle cx="44" cy="36" r="2.5" fill="#2C2C2C" />
-      <circle cx="37" cy="35" r="1" fill="white" />
-      <circle cx="45" cy="35" r="1" fill="white" />
-      {/* Eyebrows */}
-      {thinking ? (
-        <>
-          <path d="M33 32 Q36 29 39 32" fill="none" stroke="#2C2C2C" strokeWidth="1.2" strokeLinecap="round" />
-          <path d="M41 32 Q44 29 47 32" fill="none" stroke="#2C2C2C" strokeWidth="1.2" strokeLinecap="round" />
-        </>
-      ) : (
-        <>
-          <path d="M33 32 Q36 31 39 32" fill="none" stroke="#2C2C2C" strokeWidth="1.2" strokeLinecap="round" />
-          <path d="M41 32 Q44 31 47 32" fill="none" stroke="#2C2C2C" strokeWidth="1.2" strokeLinecap="round" />
-        </>
-      )}
-      {/* Mouth — animates when speaking */}
-      {speaking ? (
-        <motion.path
-          animate={{ d: ['M35 42 Q40 46 45 42', 'M35 42 Q40 44 45 42', 'M35 42 Q40 46 45 42'] }}
-          transition={{ duration: 0.3, repeat: Infinity }}
-          fill="none" stroke="#2C2C2C" strokeWidth="1.2" strokeLinecap="round"
-        />
-      ) : thinking ? (
-        <path d="M35 42 Q40 40 45 42" fill="none" stroke="#2C2C2C" strokeWidth="1.2" strokeLinecap="round" />
-      ) : (
-        <path d="M35 42 Q40 46 45 42" fill="none" stroke="#2C2C2C" strokeWidth="1.2" strokeLinecap="round" />
-      )}
-      {/* AI badge */}
-      <circle cx="62" cy="14" r="8" fill="#4080FF" />
-      <text x="62" y="18" textAnchor="middle" fontSize="7" fill="white" fontWeight="bold" fontFamily="Tahoma, sans-serif">AI</text>
-      {/* Thinking dots */}
-      {thinking && (
-        <>
-          <motion.circle cx="30" cy="88" r="3" fill="#C8960C"
-            animate={{ opacity: [0.3, 1, 0.3] }} transition={{ duration: 1, repeat: Infinity, delay: 0 }} />
-          <motion.circle cx="40" cy="88" r="3" fill="#C8960C"
-            animate={{ opacity: [0.3, 1, 0.3] }} transition={{ duration: 1, repeat: Infinity, delay: 0.3 }} />
-          <motion.circle cx="50" cy="88" r="3" fill="#C8960C"
-            animate={{ opacity: [0.3, 1, 0.3] }} transition={{ duration: 1, repeat: Infinity, delay: 0.6 }} />
-        </>
-      )}
-      {/* Sound waves when speaking */}
-      {speaking && (
-        <>
-          <motion.path d="M68 30 Q72 34 68 38" fill="none" stroke="#4080FF" strokeWidth="1.5" strokeLinecap="round"
-            animate={{ opacity: [0, 1, 0] }} transition={{ duration: 0.8, repeat: Infinity, delay: 0 }} />
-          <motion.path d="M70 27 Q76 34 70 41" fill="none" stroke="#4080FF" strokeWidth="1.5" strokeLinecap="round"
-            animate={{ opacity: [0, 1, 0] }} transition={{ duration: 0.8, repeat: Infinity, delay: 0.2 }} />
-        </>
-      )}
-    </svg>
-  )
+  return <motion.img src="/icons/clippy.png" alt="Clippy" width={68} height={68} draggable={false}
+    animate={thinking ? { y: [0, -2, 0] } : speaking ? { rotate: [-2, 2, -2] } : { y: 0, rotate: 0 }}
+    transition={{ duration: thinking ? 0.8 : 0.35, repeat: thinking || speaking ? Infinity : 0 }}
+    style={{ objectFit: 'contain' }} />
 }
 
 function TypingCursor() {
@@ -153,7 +87,7 @@ const APP_SUGGESTIONS: { label: string; appId: AppId; icon: string }[] = [
 // ── Main component ────────────────────────────────────────────────────────────
 export default function ClippyApp() {
   // Greeting is kept separately — never sent to the API
-  const GREETING = "It looks like you need some help!\n\nI'm Clippy — resurrected and powered by AI! I can answer questions, help with your Notepad content, or open any app on the desktop.\n\nWhat can I do for you today?"
+  const GREETING = "It looks like you need some help!\n\nI'm Clippy, your Office Assistant. I can help with your notes, answer questions, or open a program for you.\n\nWhat would you like to do?"
 
   // Only real API messages (no greeting) go into this state
   const [messages, setMessages] = useState<Message[]>([])
@@ -282,24 +216,19 @@ export default function ClippyApp() {
 
       {/* ── Header ── */}
       <div
-        className="flex items-center gap-2 px-3 py-2 flex-shrink-0"
-        style={{ background: 'linear-gradient(180deg, #ECE9D8 0%, #D8D4C4 100%)', borderBottom: '1px solid #C0BDB4' }}
+        className="flex items-center gap-2 px-2 py-1 flex-shrink-0"
+        style={{ background: 'linear-gradient(180deg, #F8F7F1 0%, #D8D4C4 100%)', borderTop: '1px solid #fff', borderBottom: '1px solid #9B9A92' }}
       >
-        <motion.div
-          animate={streaming ? { rotate: [-2, 2, -2] } : { rotate: 0 }}
-          transition={{ duration: 0.4, repeat: streaming ? Infinity : 0 }}
-        >
-          <ClippyCharacter thinking={streaming} speaking={speaking} />
-        </motion.div>
+        <ClippyCharacter thinking={streaming} speaking={speaking} />
 
         <div className="flex-1 min-w-0">
-          <div className="text-[13px] font-bold text-[#0A246A]">Clippy</div>
-          <div className="text-[10px] text-[#666]">AI Assistant · Re:OS</div>
+          <div className="text-[13px] font-bold text-[#0A246A]">Office Assistant</div>
+          <div className="text-[10px] text-[#555]">Clippy is ready to help</div>
           <div className="flex flex-wrap gap-1 mt-1">
             {hasNotepadContent && (
               <span
-                className="flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded"
-                style={{ background: '#C8DFF8', border: '1px solid #80B0E0', color: '#1A4A8A' }}
+                className="flex items-center gap-1 text-[10px] px-1.5 py-0.5"
+                style={{ background: '#E5EAF1', border: '1px solid #9EADBF', color: '#29466A' }}
               >
                 <img src="/icons/notepad.png" width={10} height={10} alt="" />
                 Reading Notepad
@@ -307,10 +236,10 @@ export default function ClippyApp() {
             )}
             {voiceMode && (
               <span
-                className="flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded"
-                style={{ background: '#D8F8D0', border: '1px solid #80C080', color: '#1A5A1A' }}
+                className="flex items-center gap-1 text-[10px] px-1.5 py-0.5"
+                style={{ background: '#E7EBDD', border: '1px solid #A2AA94', color: '#3D4B2E' }}
               >
-                🎤 Voice on
+                Voice on
               </span>
             )}
           </div>
@@ -320,8 +249,8 @@ export default function ClippyApp() {
         <button
           onClick={() => setShowApps((v) => !v)}
           title="Open an app"
-          className="flex-shrink-0 p-1 rounded hover:bg-[#D0CCB8] transition-colors"
-          style={{ border: '1px solid #C0BDB4' }}
+          className="flex-shrink-0 p-1 hover:bg-[#D0CCB8]"
+          style={{ border: '1px solid #85847D', background: 'linear-gradient(#fff,#dddacf)', boxShadow: 'inset 1px 1px #fff' }}
         >
           <img src="/icons/my-computer.png" width={18} height={18} alt="Apps" />
         </button>
@@ -335,17 +264,17 @@ export default function ClippyApp() {
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             className="overflow-hidden flex-shrink-0"
-            style={{ borderBottom: '1px solid #C0BDB4', background: '#E8E4D8' }}
+            style={{ borderBottom: '1px solid #9B9A92', background: '#E7E4D9' }}
           >
             <div className="px-2 py-1.5">
-              <div className="text-[10px] text-[#666] mb-1 font-bold uppercase tracking-wide">Open Application</div>
+              <div className="text-[10px] text-[#555] mb-1 font-bold">Open an application</div>
               <div className="flex flex-wrap gap-1">
                 {APP_SUGGESTIONS.map((app) => (
                   <button
                     key={app.appId}
                     onClick={() => { openWindow(app.appId); setShowApps(false) }}
-                    className="flex items-center gap-1 px-2 py-1 text-[11px] rounded-sm hover:bg-[#3160C8] hover:text-white transition-colors"
-                    style={{ background: '#F0EEE6', border: '1px solid #C0BDB4' }}
+                    className="flex items-center gap-1 px-2 py-1 text-[11px] hover:bg-[#316AC5] hover:text-white"
+                    style={{ background: 'linear-gradient(#fff,#e5e2d7)', border: '1px solid #85847D', boxShadow: 'inset 1px 1px #fff' }}
                   >
                     <img src={app.icon} width={14} height={14} alt="" />
                     {app.label}
@@ -368,8 +297,8 @@ export default function ClippyApp() {
             <button
               key={s}
               onClick={() => { setInput(s); setTimeout(() => send(s), 50) }}
-              className="text-left text-[11px] px-2 py-1 rounded-sm hover:bg-[#C8D8F0] transition-colors"
-              style={{ border: '1px solid #C0BDB4', background: '#F0EEE6', color: '#0A246A' }}
+              className="text-left text-[11px] px-2 py-1 hover:bg-[#DCE8F7]"
+              style={{ border: '1px solid #A6A49C', background: 'linear-gradient(#fff,#efede5)', color: '#0A246A' }}
             >
               {s}
             </button>
@@ -381,6 +310,7 @@ export default function ClippyApp() {
       <div
         ref={scrollRef}
         className="flex-1 overflow-y-auto px-2 py-2 flex flex-col gap-2"
+        style={{ background: 'linear-gradient(90deg,#E5E8EC 0,#F7F6F1 14px,#F7F6F1 100%)', borderTop: '1px solid #fff', borderBottom: '1px solid #9B9A92' }}
       >
         {displayMessages.map((msg, i) => (
           <motion.div
@@ -397,13 +327,13 @@ export default function ClippyApp() {
               className="max-w-[86%] px-2 py-1.5 text-[11px] leading-relaxed"
               style={
                 msg.role === 'user'
-                  ? { background: '#3160C8', color: '#fff', borderRadius: '6px 6px 2px 6px' }
+                  ? { background: '#E2EAF5', color: '#111', border: '1px solid #9AAFC9', borderRadius: 0 }
                   : {
-                      background: msg.isGreeting ? '#FFF8E8' : '#FFFFFF',
-                      border: `1px solid ${msg.isGreeting ? '#E8D080' : '#C0BDB4'}`,
+                      background: msg.isGreeting ? '#FFFBEA' : '#FFFFFF',
+                      border: `1px solid ${msg.isGreeting ? '#D4C184' : '#A9A79F'}`,
                       color: '#000',
-                      borderRadius: '2px 6px 6px 6px',
-                      boxShadow: '1px 1px 3px rgba(0,0,0,0.07)',
+                      borderRadius: 0,
+                      boxShadow: 'inset 1px 1px #fff',
                     }
               }
             >
@@ -416,9 +346,9 @@ export default function ClippyApp() {
         ))}
 
         {error && (
-          <div className="text-[11px] px-2 py-1.5 rounded-sm"
-            style={{ background: '#FFE8E8', border: '1px solid #E08080', color: '#800000' }}>
-            ⚠️ {error}
+          <div className="text-[11px] px-2 py-1.5"
+            style={{ background: '#FFF1E8', border: '1px solid #C89070', color: '#800000' }}>
+            ! {error}
             <button className="ml-2 underline" onClick={() => setError(null)}>dismiss</button>
           </div>
         )}
@@ -427,7 +357,7 @@ export default function ClippyApp() {
       {/* ── Input area ── */}
       <div
         className="flex-shrink-0 px-2 pt-1 pb-1 flex gap-1 items-end"
-        style={{ borderTop: '1px solid #C0BDB4', background: '#ECE9D8' }}
+        style={{ borderTop: '1px solid #fff', background: 'linear-gradient(#E5E2D8,#D3D0C5)' }}
       >
         <textarea
           ref={inputRef}
@@ -439,8 +369,8 @@ export default function ClippyApp() {
           disabled={streaming || listening}
           className="flex-1 resize-none text-[11px] px-2 py-1 outline-none"
           style={{
-            border: '2px inset #808080',
-            background: listening ? '#F0F8F0' : streaming ? '#F4F2EC' : '#FFFFFF',
+            border: '2px inset #A6A49C',
+              background: listening ? '#F3F6E9' : streaming ? '#F4F2EC' : '#FFFFFF',
             fontFamily: 'Tahoma, sans-serif',
             lineHeight: '1.4',
           }}
@@ -451,7 +381,7 @@ export default function ClippyApp() {
           <button
             onClick={() => send()}
             disabled={streaming || !input.trim() || listening}
-            className="px-2 text-[11px] font-bold transition-all"
+              className="px-2 text-[11px] font-bold"
             style={{
               background: streaming || !input.trim()
                 ? 'linear-gradient(180deg, #D4D0C8, #C0BDB4)'
@@ -472,22 +402,22 @@ export default function ClippyApp() {
             <button
               onClick={toggleVoice}
               title={listening ? 'Stop listening' : 'Voice input'}
-              className="px-2 text-[11px] transition-all"
+              className="px-2 text-[11px]"
               style={{
                 background: listening
-                  ? 'linear-gradient(180deg, #FF8080, #D04040)'
+                  ? 'linear-gradient(180deg, #E6A080, #B65C45)'
                   : voiceMode
-                  ? 'linear-gradient(180deg, #80D080, #3A9A3A)'
+                  ? 'linear-gradient(180deg, #C8D8B4, #91A77A)'
                   : 'linear-gradient(180deg, #FFFFFF, #E4E2D6)',
                 border: '1px solid #808080',
                 boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.4)',
-                color: listening || voiceMode ? '#fff' : '#000',
+                color: '#111',
                 height: 28,
                 minWidth: 44,
                 cursor: 'pointer',
               }}
             >
-              {listening ? '⏹' : '🎤'}
+              {listening ? 'Stop' : 'Mic'}
             </button>
           )}
         </div>
@@ -496,7 +426,7 @@ export default function ClippyApp() {
       {/* ── Footer ── */}
       <div
         className="flex-shrink-0 px-2 py-[3px] text-[10px] flex items-center justify-between"
-        style={{ background: '#D8D4C4', borderTop: '1px solid #C0BDB4', color: '#666' }}
+        style={{ background: '#D8D4C4', borderTop: '1px solid #A6A49C', color: '#555' }}
       >
         <span>Shift+Enter = new line</span>
         <button

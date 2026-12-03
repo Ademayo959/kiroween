@@ -17,6 +17,7 @@ const RECENT: RecentItem[] = [
   { id: 'my-computer',       label: 'My Computer',     iconSrc: '/icons/my-computer.png'   },
   { id: 'calculator',        label: 'Calculator',      iconSrc: '/icons/calculator.png'    },
   { id: 'clippy',            label: 'Clippy (AI)',     iconSrc: '/icons/clippy.png'         },
+  { id: 'cmd',               label: 'Command Prompt',  iconSrc: '/icons/command-prompt.png'  },
 ]
 
 // ── Right column ─────────────────────────────────────────────────────────
@@ -325,7 +326,6 @@ function AllPrograms() {
           boxSizing: 'border-box',
         }}
       >
-        <span style={{ fontSize: 20, lineHeight: 1 }}>📂</span>
         <span style={{
           fontSize: 12,
           fontWeight: 'bold',

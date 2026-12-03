@@ -11,6 +11,7 @@ export type AppId =
   | 'file-explorer'
   | 'winamp'
   | 'solitaire'
+  | 'cmd'
 
 export interface WindowState {
   id: string
@@ -135,10 +136,10 @@ const APP_DEFAULTS: Record<AppId, Omit<WindowState, 'id' | 'zIndex' | 'isMinimiz
     title: 'Winamp',
     x: 420,
     y: 80,
-    width: 275,
-    height: 116,
-    minWidth: 275,
-    minHeight: 116,
+    width: 340,
+    height: 400,
+    minWidth: 300,
+    minHeight: 220,
     icon: '/icons/winamp.png',
   },
   solitaire: {
@@ -151,6 +152,17 @@ const APP_DEFAULTS: Record<AppId, Omit<WindowState, 'id' | 'zIndex' | 'isMinimiz
     minWidth: 580,
     minHeight: 420,
     icon: '/icons/solitaire.png',
+  },
+  cmd: {
+    appId: 'cmd',
+    title: 'Command Prompt',
+    x: 220,
+    y: 90,
+    width: 650,
+    height: 440,
+    minWidth: 380,
+    minHeight: 260,
+    icon: '/icons/command-prompt.png',
   },
 }
 
