@@ -19,7 +19,8 @@ const ICONS: DesktopIcon[] = [
   { id: 'solitaire',            label: 'Solitaire',          iconSrc: '/icons/solitaire.png',            col: 1, row: 1 },
   { id: 'cmd',                  label: 'Command Prompt',     iconSrc: '/icons/command-prompt.png',       col: 1, row: 2 },
   { id: 'windows-media-player', label: 'Media Player',       iconSrc: '/icons/windows-media-player.svg', col: 1, row: 3 },
-  { id: 'paint',                label: 'Paint',              iconSrc: '/icons/paint.svg',                col: 1, row: 4 },
+  { id: 'paint',                label: 'Paint',              iconSrc: '/icons/paint.png',                col: 1, row: 4 },
+  { id: 'kiro',                 label: 'Kiro Studio',        iconSrc: '/icons/kiro.svg',                 col: 2, row: 0 },
 ]
 const loadPositions = (): Record<string, Point> => { try { return JSON.parse(localStorage.getItem('reos-desktop-icon-positions') || '{}') } catch { return {} } }
 

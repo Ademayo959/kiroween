@@ -14,6 +14,8 @@ export const VIDEO_MAP: Record<string, { url: string; title: string }> = {
 interface MediaStore {
   currentVideoId: string | null
   currentVideoTitle: string
+  /** Increments on every play request so the player reacts even to the same video twice. */
+  requestId: number
   playVideo: (id: string, title: string) => void
   clearVideo: () => void
 }
@@ -21,6 +23,7 @@ interface MediaStore {
 export const useMediaStore = create<MediaStore>((set) => ({
   currentVideoId: null,
   currentVideoTitle: '',
-  playVideo: (id, title) => set({ currentVideoId: id, currentVideoTitle: title }),
+  requestId: 0,
+  playVideo: (id, title) => set((s) => ({ currentVideoId: id, currentVideoTitle: title, requestId: s.requestId + 1 })),
   clearVideo: () => set({ currentVideoId: null, currentVideoTitle: '' }),
 }))

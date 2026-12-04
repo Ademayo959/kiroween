@@ -9,6 +9,7 @@ import SolitaireApp from './SolitaireApp'
 import WindowsMediaPlayerApp from './WindowsMediaPlayerApp'
 import PaintApp from './PaintApp'
 import CommandPromptApp from './CommandPromptApp'
+import KiroApp from './KiroApp'
 import PlaceholderApp from './PlaceholderApp'
 
 export default function AppRouter({ appId }: { appId: AppId }) {
@@ -26,6 +27,7 @@ export default function AppRouter({ appId }: { appId: AppId }) {
     case 'windows-media-player':  return <WindowsMediaPlayerApp />
     case 'paint':                 return <PaintApp />
     case 'cmd':                   return <CommandPromptApp />
+    case 'kiro':                  return <KiroApp />
     case 'clippy-game':
       return <PlaceholderApp icon="/icons/clippy.png" title="Clippy's Quiz Challenge" description="Coming soon — quiz game powered by Clippy AI." />
     default:

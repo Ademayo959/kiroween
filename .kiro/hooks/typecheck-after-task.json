@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Typecheck after each spec task",
+      "trigger": "PostTaskExec",
+      "description": "After a spec task is marked complete, run the TypeScript compiler (about 12 seconds) so a task is never left in a state that does not build.",
+      "action": {
+        "type": "command",
+        "command": "npx tsc -p tsconfig.app.json --noEmit",
+        "timeout": 180
+      }
+    }
+  ]
+}

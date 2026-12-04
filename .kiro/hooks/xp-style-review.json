@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "XP style review on program save",
+      "trigger": "PostFileSave",
+      "description": "When a program file is saved, remind the agent of the Windows XP design rules and the StrictMode and spacing pitfalls recorded in steering.",
+      "matcher": "src/apps/.*\\.tsx$",
+      "action": {
+        "type": "agent",
+        "prompt": "A program under src/apps/ was just saved. Check the change against the xp-design steering rules: no emojis in the UI; real icons from public/icons/ instead of redraws where an original exists; Luna look with bevelled controls; padding and margins written as inline style objects, not Tailwind p-*, px-*, py-*, m-*, ml-* classes (the unlayered reset in src/index.css makes those compute to 0px); every visible control works or is removed; no one-time side effect (autoplay, API call, file creation) inside a state updater or an unguarded effect, because StrictMode runs those twice in development. Fix any violation in the file that was saved, and do not change unrelated files."
+      }
+    }
+  ]
+}

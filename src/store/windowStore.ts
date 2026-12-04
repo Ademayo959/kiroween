@@ -15,6 +15,7 @@ export type AppId =
   | 'clippy-game'
   | 'paint'
   | 'cmd'
+  | 'kiro'
 
 export interface WindowState {
   id: string
@@ -187,7 +188,7 @@ const APP_DEFAULTS: Record<AppId, Omit<WindowState, 'id' | 'zIndex' | 'isMinimiz
     height: 500,
     minWidth: 400,
     minHeight: 320,
-    icon: '/icons/paint.svg',
+    icon: '/icons/paint.png',
   },
   cmd: {
     appId: 'cmd',
@@ -200,7 +201,21 @@ const APP_DEFAULTS: Record<AppId, Omit<WindowState, 'id' | 'zIndex' | 'isMinimiz
     minHeight: 260,
     icon: '/icons/command-prompt.png',
   },
+
+  kiro: {
+    appId: 'kiro',
+    title: 'Kiro Studio',
+    x: 90,
+    y: 40,
+    width: 860,
+    height: 580,
+    minWidth: 640,
+    minHeight: 420,
+    icon: '/icons/kiro.svg',
+  },
 }
+
+export const APP_IDS = Object.keys(APP_DEFAULTS) as AppId[]
 
 let windowCounter = 0
 

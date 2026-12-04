@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "New program registration checklist",
+      "trigger": "PostFileCreate",
+      "description": "When a new program file is created, remind the agent of the six places a program must be registered, using the steering file structure.md as the source.",
+      "matcher": "src/apps/[A-Za-z]+App\\.tsx$",
+      "action": {
+        "type": "agent",
+        "prompt": "A new program file was just created under src/apps/. A program does not appear on the desktop until it is registered in every place. Before finishing, confirm each of these and fix any that are missing: (1) its id is in the AppId union and its defaults are in APP_DEFAULTS in src/store/windowStore.ts; (2) it has a case in src/apps/AppRouter.tsx; (3) it has an icon entry in src/components/desktop/DesktopIcons.tsx; (4) it has an entry in src/components/startmenu/StartMenu.tsx; (5) its icon file exists in public/icons/ and is credited in public/icons/README.md; (6) if Clippy should open it, its id is in the valid appIds list in the system prompt in src/lib/gemini.ts. Then run npm run build."
+      }
+    }
+  ]
+}

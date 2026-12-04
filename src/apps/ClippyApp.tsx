@@ -1,6 +1,8 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { streamChat, parseActions, type Message } from '../lib/gemini'
+import { streamChat, parseActions, stripActions, type Message } from '../lib/gemini'
+import { runActions } from '../lib/clippyActions'
+import { applyIntents } from '../lib/clippyIntents'
 import { useNotepadStore } from '../store/notepadStore'
 import { useWindowStore, type AppId } from '../store/windowStore'
 // Classic Office Assistant artwork, with only a restrained idle/thinking motion.
@@ -80,6 +82,9 @@ const APP_SUGGESTIONS: { label: string; appId: AppId; icon: string }[] = [
   { label: 'IE',         appId: 'internet-explorer',  icon: '/icons/internet-explorer.png' },
   { label: 'Winamp',     appId: 'winamp',             icon: '/icons/winamp.png' },
   { label: 'Solitaire',  appId: 'solitaire',          icon: '/icons/solitaire.png' },
+  { label: 'Paint',      appId: 'paint',              icon: '/icons/paint.png' },
+  { label: 'Media Player', appId: 'windows-media-player', icon: '/icons/windows-media-player.svg' },
+  { label: 'Kiro',       appId: 'kiro',               icon: '/icons/kiro.svg' },
   { label: 'My Docs',    appId: 'my-documents',       icon: '/icons/my-documents.png' },
   { label: 'My PC',      appId: 'my-computer',        icon: '/icons/my-computer.png' },
 ]
@@ -102,9 +107,6 @@ export default function ClippyApp() {
   const inputRef = useRef<HTMLTextAreaElement>(null)
 
   const notepadContent = useNotepadStore((s) => s.content)
-  const setNotepadContent = useNotepadStore((s) => s.setContent)
-  const appendNotepadContent = useNotepadStore((s) => s.appendContent)
-  const clearNotepadContent = useNotepadStore((s) => s.clearContent)
   const openWindow = useWindowStore((s) => s.openWindow)
 
   useEffect(() => {
@@ -131,51 +133,39 @@ export default function ClippyApp() {
     const withPlaceholder: Message[] = [...history, { role: 'model', text: '' }]
     setMessages(withPlaceholder)
 
+    // Accumulate the full reply locally so actions run once, outside any React state updater
+    let full = ''
+
     await streamChat(
       history, // only real messages — greeting excluded
       notepadContent,
-      // onChunk — safely append to the last message
       (chunk) => {
+        full += chunk
         setMessages((prev) => {
           const copy = [...prev]
           const last = copy[copy.length - 1]
-          if (last?.role === 'model') {
-            copy[copy.length - 1] = { role: 'model', text: last.text + chunk }
-          }
+          if (last?.role === 'model') copy[copy.length - 1] = { role: 'model', text: full }
           return copy
         })
       },
-      // onDone
       () => {
         setStreaming(false)
+        const parsed = parseActions(full)
+        const cleanText = parsed.cleanText
+        const actions = applyIntents(text, parsed.actions)
+        const notes = runActions(actions)
+        const body = cleanText || (actions.length > 0 ? 'All done!' : '')
+        const finalText = notes.length > 0 ? `${body}\n\n${notes.map((n) => `- ${n}`).join('\n')}` : body
         setMessages((prev) => {
           const copy = [...prev]
           const last = copy[copy.length - 1]
-          if (!last || last.role !== 'model') return prev
-          const { cleanText, actions } = parseActions(last.text)
-          copy[copy.length - 1] = { role: 'model', text: cleanText }
-          actions.forEach((a) => {
-            if (a.type === 'open' && a.appId) {
-              setTimeout(() => openWindow(a.appId as AppId), 300)
-            } else if (a.type === 'notepad-set' && a.content) {
-              setTimeout(() => setNotepadContent(a.content!), 300)
-            } else if (a.type === 'notepad-append' && a.content) {
-              setTimeout(() => appendNotepadContent(a.content!), 300)
-            } else if (a.type === 'notepad-clear') {
-              setTimeout(() => clearNotepadContent(), 300)
-            }
-          })
-          // Speak response in voice mode
-          if (voiceMode && cleanText) {
-            speak(cleanText, () => setSpeaking(true), () => setSpeaking(false))
-          }
+          if (last?.role === 'model') copy[copy.length - 1] = { role: 'model', text: finalText }
           return copy
         })
+        if (voiceMode && cleanText) speak(cleanText, () => setSpeaking(true), () => setSpeaking(false))
       },
-      // onError
       (err) => {
         setStreaming(false)
-        // Remove the empty placeholder on error
         setMessages((prev) => {
           const copy = [...prev]
           if (copy[copy.length - 1]?.text === '') copy.pop()
@@ -184,7 +174,7 @@ export default function ClippyApp() {
         setError(err)
       }
     )
-  }, [input, streaming, messages, notepadContent, openWindow, voiceMode])
+  }, [input, streaming, messages, notepadContent, voiceMode])
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send() }
@@ -337,7 +327,7 @@ export default function ClippyApp() {
                     }
               }
             >
-              {msg.text.split('\n').map((line, j, arr) => (
+              {(msg.role === 'model' ? stripActions(msg.text) : msg.text).split('\n').map((line, j, arr) => (
                 <span key={j}>{line}{j < arr.length - 1 && <br />}</span>
               ))}
               {msg.role === 'model' && i === displayMessages.length - 1 && streaming && <TypingCursor />}

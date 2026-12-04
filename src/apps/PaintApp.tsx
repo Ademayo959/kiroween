@@ -1,263 +1,270 @@
-import { useRef, useState, useEffect, useCallback } from 'react'
-import { usePaintStore } from '../store/paintStore'
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
+import { CANVAS_H, CANVAS_W, usePaintStore, type Shape } from '../store/paintStore'
+import { drawShape } from '../lib/paintDraw'
+import { ToolGlyph, type ToolName } from './paintIcons'
 
-const COLORS = [
-  '#000000','#808080','#C0C0C0','#FFFFFF',
-  '#800000','#FF0000','#FF8040','#FFFF00',
-  '#008000','#00FF00','#008080','#00FFFF',
-  '#000080','#0000FF','#8000FF','#FF00FF',
-  '#804000','#FF8000','#FFFF80','#80FF80',
+// The classic 28-colour palette, two rows of fourteen
+const PALETTE = [
+  '#000000', '#808080', '#800000', '#808000', '#008000', '#008080', '#000080', '#800080', '#808040', '#004040', '#0080FF', '#004080', '#4000FF', '#804000',
+  '#FFFFFF', '#C0C0C0', '#FF0000', '#FFFF00', '#00FF00', '#00FFFF', '#0000FF', '#FF00FF', '#FFFF80', '#00FF80', '#80FFFF', '#8080FF', '#FF0080', '#FF8040',
 ]
 
-type Tool = 'pencil' | 'brush' | 'eraser' | 'fill' | 'line' | 'rect' | 'circle' | 'text'
+const TOOL_LABELS: Record<ToolName, string> = {
+  pencil: 'Pencil',
+  brush: 'Brush',
+  eraser: 'Eraser',
+  fill: 'Fill With Color',
+  line: 'Line',
+  rect: 'Rectangle',
+  ellipse: 'Ellipse',
+  text: 'Text',
+}
 
-function ToolBtn({ tool, current, onClick, children }: { tool: Tool; current: Tool; onClick: () => void; children: React.ReactNode }) {
-  return (
-    <button
-      onClick={onClick}
-      title={tool}
-      className="w-8 h-8 flex items-center justify-center text-[14px] transition-all"
-      style={{
-        background: current === tool ? '#316AC5' : 'linear-gradient(180deg, #FFFFFF, #D4D0C8)',
-        border: `1px solid ${current === tool ? '#1040A0' : '#808080'}`,
-        borderRadius: 2,
-        color: current === tool ? '#FFFFFF' : '#000000',
-        boxShadow: current === tool
-          ? 'inset 1px 1px 3px rgba(0,0,0,0.3)'
-          : 'inset 0 1px 0 rgba(255,255,255,0.8)',
-      }}
-    >{children}</button>
-  )
+const TOOLS: ToolName[] = ['pencil', 'brush', 'eraser', 'fill', 'line', 'rect', 'ellipse', 'text']
+const SIZES = [1, 2, 4, 8]
+
+const raised: CSSProperties = {
+  background: '#ECE9D8',
+  borderTop: '1px solid #FFFFFF', borderLeft: '1px solid #FFFFFF',
+  borderRight: '1px solid #404040', borderBottom: '1px solid #404040',
+  boxShadow: 'inset -1px -1px 0 #808080',
+}
+const pressed: CSSProperties = {
+  background: '#F4F2EA',
+  borderTop: '1px solid #404040', borderLeft: '1px solid #404040',
+  borderRight: '1px solid #FFFFFF', borderBottom: '1px solid #FFFFFF',
+  boxShadow: 'inset 1px 1px 0 #808080',
+}
+const sunken: CSSProperties = {
+  borderTop: '1px solid #808080', borderLeft: '1px solid #808080',
+  borderRight: '1px solid #FFFFFF', borderBottom: '1px solid #FFFFFF',
+  boxShadow: 'inset 1px 1px 0 #404040',
+}
+
+function hexToRgb(hex: string): [number, number, number] {
+  const n = parseInt(hex.slice(1), 16)
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255]
+}
+
+/** Fill the connected region of identical pixels around (x, y). */
+function floodFill(ctx: CanvasRenderingContext2D, x: number, y: number, hex: string) {
+  const { width: w, height: h } = ctx.canvas
+  if (x < 0 || y < 0 || x >= w || y >= h) return
+  const img = ctx.getImageData(0, 0, w, h)
+  const d = img.data
+  const [r, g, b] = hexToRgb(hex)
+  const start = (y * w + x) * 4
+  const tr = d[start], tg = d[start + 1], tb = d[start + 2]
+  if (tr === r && tg === g && tb === b) return
+  const stack: number[] = [x, y]
+  while (stack.length) {
+    const cy = stack.pop() as number
+    const cx = stack.pop() as number
+    const i = (cy * w + cx) * 4
+    if (d[i] !== tr || d[i + 1] !== tg || d[i + 2] !== tb) continue
+    d[i] = r; d[i + 1] = g; d[i + 2] = b; d[i + 3] = 255
+    if (cx > 0) stack.push(cx - 1, cy)
+    if (cx < w - 1) stack.push(cx + 1, cy)
+    if (cy > 0) stack.push(cx, cy - 1)
+    if (cy < h - 1) stack.push(cx, cy + 1)
+  }
+  ctx.putImageData(img, 0, 0)
 }
 
 export default function PaintApp() {
-  const canvasRef   = useRef<HTMLCanvasElement>(null)
-  const [tool,      setTool]      = useState<Tool>('pencil')
-  const [color,     setColor]     = useState('#000000')
-  const [bgColor,   setBgColor]   = useState('#FFFFFF')
-  const [size,      setSize]      = useState(2)
-  const [drawing,   setDrawing]   = useState(false)
-  const [startPos,  setStartPos]  = useState({ x: 0, y: 0 })
-  const [snapshot,  setSnapshot]  = useState<ImageData | null>(null)
-  const [textInput, setTextInput] = useState('')
-  const [textPos,   setTextPos]   = useState<{ x: number; y: number } | null>(null)
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const [tool, setTool] = useState<ToolName>('pencil')
+  const [color, setColor] = useState('#000000')
+  const [bgColor, setBgColor] = useState('#FFFFFF')
+  const [size, setSize] = useState(1)
+  const [coords, setCoords] = useState('')
+  const [textPos, setTextPos] = useState<{ x: number; y: number } | null>(null)
+  const [textValue, setTextValue] = useState('')
+  const [pending, setPending] = useState(0)
 
-  const pendingCommand = usePaintStore((s) => s.pendingCommand)
-  const clearCommand   = usePaintStore((s) => s.clearCommand)
+  // Mouse-gesture state lives in refs so drawing never triggers a re-render
+  const drawing = useRef(false)
+  const startPos = useRef({ x: 0, y: 0 })
+  const snapshot = useRef<ImageData | null>(null)
+  const strokeColor = useRef('#000000')
 
-  // Execute Clippy draw commands
+  // Shapes waiting to be drawn (from Clippy), drawn one at a time so you can watch
+  const jobs = useRef<Shape[]>([])
+  const queueLength = usePaintStore((s) => s.queue.length)
+  const initialised = useRef(false)
+
+  const ctx2d = () => canvasRef.current?.getContext('2d') ?? null
+
+  // Start with a white page (once, even when React re-runs effects in development)
   useEffect(() => {
-    if (!pendingCommand) return
-    const ctx = canvasRef.current?.getContext('2d')
+    if (initialised.current) return
+    const ctx = ctx2d()
     if (!ctx) return
-    const cmd = pendingCommand
-    clearCommand()
-
-    ctx.strokeStyle = cmd.color ?? '#000000'
-    ctx.fillStyle   = cmd.color ?? '#000000'
-    ctx.lineWidth   = cmd.size ?? 2
-
-    if (cmd.type === 'clear') {
-      ctx.fillStyle = '#FFFFFF'
-      ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height)
-      ctx.fillStyle = cmd.color ?? '#000000'
-      return
-    }
-    if (cmd.type === 'line' && cmd.x !== undefined) {
-      ctx.beginPath()
-      ctx.moveTo(cmd.x, cmd.y ?? 0)
-      ctx.lineTo(cmd.x2 ?? cmd.x, cmd.y2 ?? cmd.y ?? 0)
-      ctx.stroke()
-    }
-    if (cmd.type === 'rect' && cmd.x !== undefined) {
-      const w = (cmd.x2 ?? cmd.x) - cmd.x
-      const h = (cmd.y2 ?? (cmd.y ?? 0)) - (cmd.y ?? 0)
-      if (cmd.fill) ctx.fillRect(cmd.x, cmd.y ?? 0, w, h)
-      else ctx.strokeRect(cmd.x, cmd.y ?? 0, w, h)
-    }
-    if (cmd.type === 'circle' && cmd.x !== undefined) {
-      const r = cmd.x2 ?? 40
-      ctx.beginPath()
-      ctx.arc(cmd.x, cmd.y ?? 0, r, 0, Math.PI * 2)
-      if (cmd.fill) ctx.fill(); else ctx.stroke()
-    }
-    if (cmd.type === 'text' && cmd.text && cmd.x !== undefined) {
-      ctx.font = `${(cmd.size ?? 2) * 8}px Tahoma, sans-serif`
-      ctx.fillText(cmd.text, cmd.x, cmd.y ?? 20)
-    }
-  }, [pendingCommand, clearCommand])
-
-  // Init canvas
-  useEffect(() => {
-    const canvas = canvasRef.current
-    if (!canvas) return
-    const ctx = canvas.getContext('2d')
-    if (!ctx) return
+    initialised.current = true
     ctx.fillStyle = '#FFFFFF'
-    ctx.fillRect(0, 0, canvas.width, canvas.height)
+    ctx.fillRect(0, 0, CANVAS_W, CANVAS_H)
   }, [])
 
-  const getPos = (e: React.MouseEvent<HTMLCanvasElement>) => {
-    const r = canvasRef.current!.getBoundingClientRect()
+  // Move newly queued shapes into the local job list
+  useEffect(() => {
+    if (queueLength > 0) jobs.current.push(...usePaintStore.getState().drain())
+  }, [queueLength])
+
+  // Draw one queued shape per tick
+  useEffect(() => {
+    let last = 0
+    const id = window.setInterval(() => {
+      const ctx = ctx2d()
+      const next = jobs.current.length > 0 ? jobs.current.shift() : undefined
+      if (ctx && next) drawShape(ctx, next)
+      if (jobs.current.length !== last) { last = jobs.current.length; setPending(last) }
+    }, 45)
+    return () => window.clearInterval(id)
+  }, [])
+
+  // Finish a stroke even if the mouse button is released outside the canvas
+  useEffect(() => {
+    const up = () => { drawing.current = false; snapshot.current = null }
+    window.addEventListener('mouseup', up)
+    return () => window.removeEventListener('mouseup', up)
+  }, [])
+
+  const pos = (e: React.MouseEvent<HTMLCanvasElement>) => {
+    const r = e.currentTarget.getBoundingClientRect()
     return { x: e.clientX - r.left, y: e.clientY - r.top }
   }
 
-  const startDraw = useCallback((e: React.MouseEvent<HTMLCanvasElement>) => {
-    const ctx = canvasRef.current?.getContext('2d')
+  const lineWidthFor = (t: ToolName) => (t === 'pencil' ? 1 : t === 'brush' ? size * 2 : t === 'eraser' ? size * 4 + 2 : size)
+
+  const onDown = (e: React.MouseEvent<HTMLCanvasElement>) => {
+    const ctx = ctx2d()
     if (!ctx) return
-    const pos = getPos(e)
+    const p = pos(e)
+    const paint = e.button === 2 ? bgColor : color
+    if (tool === 'text') { setTextPos(p); setTextValue(''); return }
+    if (tool === 'fill') { floodFill(ctx, Math.floor(p.x), Math.floor(p.y), paint); return }
 
-    if (tool === 'text') {
-      setTextPos(pos)
-      return
-    }
+    drawing.current = true
+    startPos.current = p
+    strokeColor.current = tool === 'eraser' ? bgColor : paint
+    if (tool === 'line' || tool === 'rect' || tool === 'ellipse') snapshot.current = ctx.getImageData(0, 0, CANVAS_W, CANVAS_H)
 
-    setDrawing(true)
-    setStartPos(pos)
-
-    if (['line', 'rect', 'circle'].includes(tool)) {
-      setSnapshot(ctx.getImageData(0, 0, ctx.canvas.width, ctx.canvas.height))
-    }
-
-    if (tool === 'fill') {
-      ctx.fillStyle = color
-      ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height)
-      return
-    }
-
-    ctx.beginPath()
-    ctx.moveTo(pos.x, pos.y)
-    ctx.strokeStyle = tool === 'eraser' ? bgColor : color
-    ctx.lineWidth   = tool === 'eraser' ? size * 6 : size
-    ctx.lineCap     = 'round'
-    ctx.lineJoin    = 'round'
-  }, [tool, color, bgColor, size])
-
-  const draw = useCallback((e: React.MouseEvent<HTMLCanvasElement>) => {
-    if (!drawing) return
-    const ctx = canvasRef.current?.getContext('2d')
-    if (!ctx) return
-    const pos = getPos(e)
-
+    ctx.strokeStyle = strokeColor.current
+    ctx.lineWidth = lineWidthFor(tool)
+    ctx.lineCap = tool === 'eraser' ? 'square' : 'round'
+    ctx.lineJoin = 'round'
     if (tool === 'pencil' || tool === 'brush' || tool === 'eraser') {
-      ctx.lineTo(pos.x, pos.y)
-      ctx.stroke()
-      return
-    }
-
-    // Shape preview — restore snapshot then draw
-    if (snapshot) ctx.putImageData(snapshot, 0, 0)
-    ctx.strokeStyle = color
-    ctx.fillStyle   = color
-    ctx.lineWidth   = size
-
-    if (tool === 'line') {
       ctx.beginPath()
-      ctx.moveTo(startPos.x, startPos.y)
-      ctx.lineTo(pos.x, pos.y)
+      ctx.moveTo(p.x, p.y)
+      ctx.lineTo(p.x + 0.01, p.y)
       ctx.stroke()
     }
-    if (tool === 'rect') {
-      ctx.strokeRect(startPos.x, startPos.y, pos.x - startPos.x, pos.y - startPos.y)
-    }
-    if (tool === 'circle') {
-      const rx = Math.abs(pos.x - startPos.x) / 2
-      const ry = Math.abs(pos.y - startPos.y) / 2
-      ctx.beginPath()
-      ctx.ellipse(startPos.x + (pos.x - startPos.x) / 2, startPos.y + (pos.y - startPos.y) / 2, rx, ry, 0, 0, Math.PI * 2)
-      ctx.stroke()
-    }
-  }, [drawing, tool, color, size, startPos, snapshot])
-
-  const endDraw = useCallback(() => {
-    setDrawing(false)
-    setSnapshot(null)
-  }, [])
-
-  const commitText = () => {
-    const ctx = canvasRef.current?.getContext('2d')
-    if (!ctx || !textPos || !textInput.trim()) { setTextPos(null); setTextInput(''); return }
-    ctx.font = `${size * 8}px Tahoma, sans-serif`
-    ctx.fillStyle = color
-    ctx.fillText(textInput, textPos.x, textPos.y)
-    setTextPos(null)
-    setTextInput('')
   }
 
+  const onMove = (e: React.MouseEvent<HTMLCanvasElement>) => {
+    const p = pos(e)
+    setCoords(`${Math.round(p.x)}, ${Math.round(p.y)}`)
+    if (!drawing.current) return
+    const ctx = ctx2d()
+    if (!ctx) return
+
+    if (tool === 'pencil' || tool === 'brush' || tool === 'eraser') {
+      ctx.lineTo(p.x, p.y)
+      ctx.stroke()
+      return
+    }
+
+    if (snapshot.current) ctx.putImageData(snapshot.current, 0, 0)
+    ctx.strokeStyle = strokeColor.current
+    ctx.lineWidth = size
+    ctx.beginPath()
+    const s = startPos.current
+    if (tool === 'line') { ctx.moveTo(s.x, s.y); ctx.lineTo(p.x, p.y) }
+    if (tool === 'rect') ctx.rect(s.x, s.y, p.x - s.x, p.y - s.y)
+    if (tool === 'ellipse') ctx.ellipse((s.x + p.x) / 2, (s.y + p.y) / 2, Math.abs(p.x - s.x) / 2, Math.abs(p.y - s.y) / 2, 0, 0, Math.PI * 2)
+    ctx.stroke()
+  }
+
+  const commitText = useCallback(() => {
+    const ctx = ctx2d()
+    if (ctx && textPos && textValue.trim()) {
+      ctx.fillStyle = color
+      ctx.font = `${10 + size * 4}px Tahoma, sans-serif`
+      ctx.textBaseline = 'top'
+      ctx.fillText(textValue, textPos.x, textPos.y)
+    }
+    setTextPos(null)
+    setTextValue('')
+  }, [textPos, textValue, color, size])
+
   return (
-    <div className="flex flex-col h-full" style={{ background: '#ECE9D8', fontFamily: 'Tahoma, sans-serif' }}>
+    <div className="flex flex-col h-full" style={{ background: '#ECE9D8', fontFamily: 'Tahoma, sans-serif', fontSize: 11 }}>
 
       {/* Menu bar */}
-      <div className="flex items-center h-[20px] px-1 gap-4 flex-shrink-0 border-b border-[#C0BDB4]"
-        style={{ background: '#ECE9D8' }}>
+      <div className="flex items-center h-[20px] px-1 flex-shrink-0" style={{ borderBottom: '1px solid #C0BDB4' }}>
         {['File', 'Edit', 'View', 'Image', 'Colors', 'Help'].map((m) => (
-          <button key={m} className="px-1 h-[20px] text-[11px] hover:bg-[#3160C8] hover:text-white">{m}</button>
+          <button key={m} className="h-[20px] hover:bg-[#316AC5] hover:text-white" style={{ padding: '0 8px', cursor: 'default' }}>{m}</button>
         ))}
       </div>
 
-      <div className="flex flex-1 overflow-hidden">
+      <div className="flex flex-1 min-h-0">
 
         {/* Toolbox */}
-        <div className="flex-shrink-0 p-1 flex flex-col gap-1 border-r border-[#C0BDB4]"
-          style={{ background: '#ECE9D8', width: 44 }}>
-          <div className="grid grid-cols-2 gap-[2px]">
-            <ToolBtn tool="pencil"  current={tool} onClick={() => setTool('pencil')}>✏️</ToolBtn>
-            <ToolBtn tool="brush"   current={tool} onClick={() => setTool('brush')}>🖌️</ToolBtn>
-            <ToolBtn tool="eraser"  current={tool} onClick={() => setTool('eraser')}>⬜</ToolBtn>
-            <ToolBtn tool="fill"    current={tool} onClick={() => setTool('fill')}>🪣</ToolBtn>
-            <ToolBtn tool="line"    current={tool} onClick={() => setTool('line')}>/</ToolBtn>
-            <ToolBtn tool="rect"    current={tool} onClick={() => setTool('rect')}>▭</ToolBtn>
-            <ToolBtn tool="circle"  current={tool} onClick={() => setTool('circle')}>○</ToolBtn>
-            <ToolBtn tool="text"    current={tool} onClick={() => setTool('text')}>A</ToolBtn>
-          </div>
-
-          {/* Size */}
-          <div className="mt-2">
-            {[1, 2, 4, 8].map((s) => (
-              <button key={s} onClick={() => setSize(s)}
-                className="w-full flex items-center justify-center mb-[2px]"
-                style={{
-                  height: s * 2 + 8, background: size === s ? '#316AC5' : 'linear-gradient(180deg, #FFFFFF, #D4D0C8)',
-                  border: `1px solid ${size === s ? '#1040A0' : '#808080'}`, borderRadius: 1,
-                }}>
-                <div style={{ width: s * 2, height: s * 2, background: size === s ? '#FFFFFF' : '#000000', borderRadius: '50%' }} />
+        <div className="flex flex-col flex-shrink-0 p-[3px] gap-[6px]" style={{ width: 62, borderRight: '1px solid #C0BDB4' }}>
+          <div className="grid grid-cols-2" style={{ width: 52 }}>
+            {TOOLS.map((t) => (
+              <button
+                key={t}
+                title={TOOL_LABELS[t]}
+                onClick={() => setTool(t)}
+                className="flex items-center justify-center"
+                style={{ width: 26, height: 26, cursor: 'default', ...(tool === t ? pressed : raised) }}
+              >
+                <ToolGlyph name={t} />
               </button>
             ))}
           </div>
 
-          {/* Active colours */}
-          <div className="mt-2 relative" style={{ width: 36, height: 32 }}>
-            <div style={{ position: 'absolute', bottom: 0, right: 0, width: 20, height: 20, background: bgColor, border: '1px solid #808080' }} />
-            <div style={{ position: 'absolute', top: 0, left: 0, width: 20, height: 20, background: color, border: '2px solid #000' }} />
+          {/* Tool options: line thickness */}
+          <div className="flex flex-col items-stretch justify-center gap-[5px] py-[5px]" style={{ width: 52, background: '#ECE9D8', ...sunken }}>
+            {SIZES.map((sz) => (
+              <button
+                key={sz}
+                title={`Size ${sz}`}
+                onClick={() => setSize(sz)}
+                className="flex items-center justify-center mx-[3px]"
+                style={{ height: 8, cursor: 'default', background: size === sz ? '#316AC5' : 'transparent' }}
+              >
+                <div style={{ width: 36, height: sz, background: size === sz ? '#FFFFFF' : '#000000' }} />
+              </button>
+            ))}
           </div>
         </div>
 
-        {/* Canvas area */}
-        <div className="flex-1 overflow-auto" style={{ background: '#808080', padding: 8 }}>
-          <div style={{ position: 'relative', display: 'inline-block' }}>
+        {/* Workspace */}
+        <div className="flex-1 min-w-0 overflow-auto p-[6px]" style={{ background: '#808080', ...sunken }}>
+          <div className="relative inline-block" style={{ boxShadow: '1px 1px 0 #404040' }}>
             <canvas
               ref={canvasRef}
-              width={560}
-              height={380}
-              style={{ display: 'block', cursor: tool === 'eraser' ? 'cell' : tool === 'text' ? 'text' : 'crosshair' }}
-              onMouseDown={startDraw}
-              onMouseMove={draw}
-              onMouseUp={endDraw}
-              onMouseLeave={endDraw}
+              width={CANVAS_W}
+              height={CANVAS_H}
+              style={{ display: 'block', background: '#FFFFFF', cursor: tool === 'fill' ? 'cell' : 'crosshair' }}
+              onMouseDown={onDown}
+              onMouseMove={onMove}
+              onMouseLeave={() => setCoords('')}
+              onContextMenu={(e) => e.preventDefault()}
             />
-            {/* Text input overlay */}
             {textPos && (
               <input
                 autoFocus
-                value={textInput}
-                onChange={(e) => setTextInput(e.target.value)}
+                value={textValue}
+                onChange={(e) => setTextValue(e.target.value)}
                 onBlur={commitText}
-                onKeyDown={(e) => { if (e.key === 'Enter') commitText() }}
+                onKeyDown={(e) => { if (e.key === 'Enter') commitText(); if (e.key === 'Escape') { setTextPos(null); setTextValue('') } }}
                 style={{
-                  position: 'absolute', left: textPos.x, top: textPos.y - size * 8,
-                  font: `${size * 8}px Tahoma, sans-serif`, color,
-                  background: 'transparent', border: '1px dashed #316AC5',
-                  outline: 'none', padding: 0, minWidth: 40,
+                  position: 'absolute', left: textPos.x, top: textPos.y,
+                  font: `${10 + size * 4}px Tahoma, sans-serif`, color,
+                  background: 'transparent', border: '1px dashed #316AC5', outline: 'none', padding: 0, minWidth: 60,
                 }}
               />
             )}
@@ -265,30 +272,32 @@ export default function PaintApp() {
         </div>
       </div>
 
-      {/* Colour palette */}
-      <div className="flex-shrink-0 flex items-center gap-[2px] px-2 py-1 border-t border-[#C0BDB4]"
-        style={{ background: '#ECE9D8' }}>
-        {/* White/black swatches */}
-        <div className="flex flex-col gap-[2px] mr-2">
-          <div style={{ width: 12, height: 12, background: color, border: '1px solid #000', cursor: 'default' }} />
-          <div style={{ width: 12, height: 12, background: bgColor, border: '1px solid #000', cursor: 'default' }} />
+      {/* Colour box */}
+      <div className="flex items-center gap-2 px-[3px] py-[3px] flex-shrink-0" style={{ borderTop: '1px solid #FFFFFF' }}>
+        <div className="relative flex-shrink-0" style={{ width: 34, height: 32, ...sunken }}>
+          <div style={{ position: 'absolute', right: 3, bottom: 3, width: 16, height: 16, background: bgColor, border: '1px solid #404040' }} />
+          <div style={{ position: 'absolute', left: 3, top: 3, width: 16, height: 16, background: color, border: '1px solid #404040', boxShadow: '1px 1px 0 #FFFFFF' }} />
         </div>
-        {COLORS.map((c) => (
-          <button
-            key={c}
-            onClick={() => setColor(c)}
-            onContextMenu={(e) => { e.preventDefault(); setBgColor(c) }}
-            title={c}
-            style={{ width: 16, height: 16, background: c, border: '1px solid #808080', cursor: 'default', flexShrink: 0 }}
-          />
-        ))}
-        <span className="ml-2 text-[10px] text-[#555]">Left=fg  Right=bg</span>
+        <div className="grid" style={{ gridTemplateColumns: 'repeat(14, 16px)', gridAutoRows: 16 }}>
+          {PALETTE.map((c) => (
+            <button
+              key={c}
+              title={c}
+              onClick={() => setColor(c)}
+              onContextMenu={(e) => { e.preventDefault(); setBgColor(c) }}
+              style={{ width: 16, height: 16, background: c, cursor: 'default', ...sunken }}
+            />
+          ))}
+        </div>
       </div>
 
       {/* Status bar */}
-      <div className="flex items-center px-2 h-[18px] border-t border-[#C0BDB4] flex-shrink-0 text-[10px] text-[#555]"
-        style={{ background: '#ECE9D8' }}>
-        Tool: {tool} · Size: {size} · Clippy can draw here too!
+      <div className="flex items-center flex-shrink-0 h-[20px]" style={{ borderTop: '1px solid #C0BDB4', color: '#222' }}>
+        <div className="flex-1 px-2 truncate">
+          {pending > 0 ? `Clippy is drawing... (${pending} left)` : 'For Help, click Help Topics on the Help Menu.'}
+        </div>
+        <div className="px-2" style={{ width: 90, borderLeft: '1px solid #A8A69E' }}>{coords}</div>
+        <div className="px-2" style={{ width: 90, borderLeft: '1px solid #A8A69E' }}>{CANVAS_W} x {CANVAS_H}</div>
       </div>
     </div>
   )

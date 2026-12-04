@@ -17,9 +17,10 @@ const RECENT: RecentItem[] = [
   { id: 'my-computer',          label: 'My Computer',     iconSrc: '/icons/my-computer.png'          },
   { id: 'calculator',           label: 'Calculator',      iconSrc: '/icons/calculator.png'           },
   { id: 'clippy',               label: 'Clippy (AI)',     iconSrc: '/icons/clippy.png'               },
+  { id: 'kiro',                 label: 'Kiro Studio',     iconSrc: '/icons/kiro.svg'                 },
   { id: 'cmd',                  label: 'Command Prompt',  iconSrc: '/icons/command-prompt.png'       },
   { id: 'windows-media-player', label: 'Media Player',    iconSrc: '/icons/windows-media-player.svg' },
-  { id: 'paint',                label: 'Paint',           iconSrc: '/icons/paint.svg'                },
+  { id: 'paint',                label: 'Paint',           iconSrc: '/icons/paint.png'                },
   { id: 'winamp',               label: 'Winamp',          iconSrc: '/icons/winamp.png'               },
 ]
 
