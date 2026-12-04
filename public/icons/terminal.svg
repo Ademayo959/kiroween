@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+  <rect x="2" y="6" width="44" height="36" rx="2" fill="#0D0D0D" stroke="#444" stroke-width="1"/>
+  <rect x="2" y="6" width="44" height="8" rx="2" fill="#1A1A2E" stroke="#444" stroke-width="1"/>
+  <!-- Traffic light dots -->
+  <circle cx="9"  cy="10" r="2.5" fill="#FF5F57"/>
+  <circle cx="16" cy="10" r="2.5" fill="#FFBD2E"/>
+  <circle cx="23" cy="10" r="2.5" fill="#28CA41"/>
+  <!-- Title text -->
+  <text x="30" y="13" text-anchor="middle" font-size="5" font-family="monospace" fill="#888">cmd.exe</text>
+  <!-- Prompt line 1 -->
+  <text x="6" y="24" font-size="5.5" font-family="monospace" fill="#20E820">C:\&gt; dir</text>
+  <!-- Prompt line 2 -->
+  <text x="6" y="31" font-size="5.5" font-family="monospace" fill="#C0C0C0"> My Documents</text>
+  <!-- Prompt line 3 — cursor -->
+  <text x="6" y="38" font-size="5.5" font-family="monospace" fill="#20E820">C:\&gt; _</text>
+</svg>

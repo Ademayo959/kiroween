@@ -7,16 +7,19 @@ interface DesktopIcon { id: AppId; label: string; iconSrc: string; col: number; 
 type Point = { x: number; y: number }
 const COL_W = 80, ROW_H = 76, PAD_X = 10, PAD_Y = 10
 const ICONS: DesktopIcon[] = [
-  { id: 'my-documents', label: 'My Documents', iconSrc: '/icons/my-documents.png', col: 0, row: 0 },
-  { id: 'my-computer', label: 'My Computer', iconSrc: '/icons/my-computer.png', col: 0, row: 1 },
-  { id: 'file-explorer', label: 'My Files', iconSrc: '/icons/file-explorer.png', col: 0, row: 2 },
-  { id: 'internet-explorer', label: 'Internet Explorer', iconSrc: '/icons/internet-explorer.png', col: 0, row: 3 },
-  { id: 'recycle-bin', label: 'Recycle Bin', iconSrc: '/icons/recycle-bin.png', col: 0, row: 4 },
-  { id: 'notepad', label: 'Notepad', iconSrc: '/icons/notepad.png', col: 0, row: 5 },
-  { id: 'calculator', label: 'Calculator', iconSrc: '/icons/calculator.png', col: 0, row: 6 },
-  { id: 'clippy', label: 'Clippy (AI)', iconSrc: '/icons/clippy.png', col: 0, row: 7 },
-  { id: 'winamp', label: 'Winamp', iconSrc: '/icons/winamp.png', col: 1, row: 0 },
-  { id: 'solitaire', label: 'Solitaire', iconSrc: '/icons/solitaire.png', col: 1, row: 1 },
+  { id: 'my-documents',         label: 'My Documents',       iconSrc: '/icons/my-documents.png',         col: 0, row: 0 },
+  { id: 'my-computer',          label: 'My Computer',        iconSrc: '/icons/my-computer.png',          col: 0, row: 1 },
+  { id: 'file-explorer',        label: 'My Files',           iconSrc: '/icons/file-explorer.png',        col: 0, row: 2 },
+  { id: 'internet-explorer',    label: 'Internet Explorer',  iconSrc: '/icons/internet-explorer.png',    col: 0, row: 3 },
+  { id: 'recycle-bin',          label: 'Recycle Bin',        iconSrc: '/icons/recycle-bin.png',          col: 0, row: 4 },
+  { id: 'notepad',              label: 'Notepad',            iconSrc: '/icons/notepad.png',              col: 0, row: 5 },
+  { id: 'calculator',           label: 'Calculator',         iconSrc: '/icons/calculator.png',           col: 0, row: 6 },
+  { id: 'clippy',               label: 'Clippy (AI)',        iconSrc: '/icons/clippy.png',               col: 0, row: 7 },
+  { id: 'winamp',               label: 'Winamp',             iconSrc: '/icons/winamp.png',               col: 1, row: 0 },
+  { id: 'solitaire',            label: 'Solitaire',          iconSrc: '/icons/solitaire.png',            col: 1, row: 1 },
+  { id: 'windows-media-player', label: 'Media Player',       iconSrc: '/icons/windows-media-player.svg', col: 1, row: 2 },
+  { id: 'paint',                label: 'Paint',              iconSrc: '/icons/paint.svg',                col: 1, row: 3 },
+  { id: 'terminal',             label: 'Command Prompt',     iconSrc: '/icons/terminal.svg',             col: 1, row: 4 },
 ]
 const loadPositions = (): Record<string, Point> => { try { return JSON.parse(localStorage.getItem('reos-desktop-icon-positions') || '{}') } catch { return {} } }
 

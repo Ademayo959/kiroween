@@ -14,6 +14,7 @@ export type AppId =
   | 'windows-media-player'
   | 'clippy-game'
   | 'paint'
+  | 'terminal'
 
 export interface WindowState {
   id: string
@@ -187,6 +188,17 @@ const APP_DEFAULTS: Record<AppId, Omit<WindowState, 'id' | 'zIndex' | 'isMinimiz
     minWidth: 400,
     minHeight: 320,
     icon: '/icons/paint.svg',
+  },
+  terminal: {
+    appId: 'terminal',
+    title: 'Command Prompt',
+    x: 160,
+    y: 90,
+    width: 580,
+    height: 380,
+    minWidth: 400,
+    minHeight: 240,
+    icon: '/icons/terminal.svg',
   },
 }
 

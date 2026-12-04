@@ -3,77 +3,58 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { streamChat, parseActions, type Message } from '../lib/gemini'
 import { useNotepadStore } from '../store/notepadStore'
 import { useWindowStore, type AppId } from '../store/windowStore'
-// ── Clippy SVG character ──────────────────────────────────────────────────────
+// ── Clippy character — uses clippy.png with thinking/speaking overlays ────────
 function ClippyCharacter({ thinking, speaking }: { thinking: boolean; speaking: boolean }) {
   return (
-    <svg viewBox="0 0 80 100" width="72" height="90" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <linearGradient id="cg1" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#F0D858" />
-          <stop offset="100%" stopColor="#C8960C" />
-        </linearGradient>
-      </defs>
-      {/* Outer loop */}
-      <path d="M40 8 C22 8 16 20 16 32 C16 52 32 68 40 76 C48 68 64 52 64 32 C64 20 58 8 40 8 Z"
-        fill="none" stroke="url(#cg1)" strokeWidth="6" strokeLinecap="round" />
-      {/* Inner loop */}
-      <path d="M40 18 C30 18 26 26 26 34 C26 48 36 60 40 66 C44 60 54 48 54 34 C54 26 50 18 40 18 Z"
-        fill="none" stroke="url(#cg1)" strokeWidth="4.5" strokeLinecap="round" />
-      {/* Face */}
-      <ellipse cx="40" cy="38" rx="12" ry="10" fill="#FFFAE8" opacity="0.9" />
-      {/* Eyes */}
-      <circle cx="36" cy="36" r="2.5" fill="#2C2C2C" />
-      <circle cx="44" cy="36" r="2.5" fill="#2C2C2C" />
-      <circle cx="37" cy="35" r="1" fill="white" />
-      <circle cx="45" cy="35" r="1" fill="white" />
-      {/* Eyebrows */}
-      {thinking ? (
-        <>
-          <path d="M33 32 Q36 29 39 32" fill="none" stroke="#2C2C2C" strokeWidth="1.2" strokeLinecap="round" />
-          <path d="M41 32 Q44 29 47 32" fill="none" stroke="#2C2C2C" strokeWidth="1.2" strokeLinecap="round" />
-        </>
-      ) : (
-        <>
-          <path d="M33 32 Q36 31 39 32" fill="none" stroke="#2C2C2C" strokeWidth="1.2" strokeLinecap="round" />
-          <path d="M41 32 Q44 31 47 32" fill="none" stroke="#2C2C2C" strokeWidth="1.2" strokeLinecap="round" />
-        </>
-      )}
-      {/* Mouth — animates when speaking */}
-      {speaking ? (
-        <motion.path
-          animate={{ d: ['M35 42 Q40 46 45 42', 'M35 42 Q40 44 45 42', 'M35 42 Q40 46 45 42'] }}
-          transition={{ duration: 0.3, repeat: Infinity }}
-          fill="none" stroke="#2C2C2C" strokeWidth="1.2" strokeLinecap="round"
-        />
-      ) : thinking ? (
-        <path d="M35 42 Q40 40 45 42" fill="none" stroke="#2C2C2C" strokeWidth="1.2" strokeLinecap="round" />
-      ) : (
-        <path d="M35 42 Q40 46 45 42" fill="none" stroke="#2C2C2C" strokeWidth="1.2" strokeLinecap="round" />
-      )}
+    <div style={{ position: 'relative', width: 72, height: 90, flexShrink: 0 }}>
+      {/* Base clippy image from john's assets */}
+      <img
+        src="/icons/clippy.png"
+        alt="Clippy"
+        width={72}
+        height={90}
+        draggable={false}
+        style={{
+          display: 'block',
+          filter: thinking ? 'brightness(0.95) saturate(0.9)' : 'none',
+        }}
+      />
+
       {/* AI badge */}
-      <circle cx="62" cy="14" r="8" fill="#4080FF" />
-      <text x="62" y="18" textAnchor="middle" fontSize="7" fill="white" fontWeight="bold" fontFamily="Tahoma, sans-serif">AI</text>
+      <div style={{
+        position: 'absolute', top: 2, right: 2,
+        background: '#4080FF', borderRadius: '50%',
+        width: 18, height: 18, display: 'flex', alignItems: 'center', justifyContent: 'center',
+        fontSize: 7, color: 'white', fontWeight: 'bold', fontFamily: 'Tahoma, sans-serif',
+        boxShadow: '0 1px 3px rgba(0,0,0,0.4)',
+      }}>AI</div>
+
       {/* Thinking dots */}
       {thinking && (
-        <>
-          <motion.circle cx="30" cy="88" r="3" fill="#C8960C"
-            animate={{ opacity: [0.3, 1, 0.3] }} transition={{ duration: 1, repeat: Infinity, delay: 0 }} />
-          <motion.circle cx="40" cy="88" r="3" fill="#C8960C"
-            animate={{ opacity: [0.3, 1, 0.3] }} transition={{ duration: 1, repeat: Infinity, delay: 0.3 }} />
-          <motion.circle cx="50" cy="88" r="3" fill="#C8960C"
-            animate={{ opacity: [0.3, 1, 0.3] }} transition={{ duration: 1, repeat: Infinity, delay: 0.6 }} />
-        </>
+        <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, display: 'flex', justifyContent: 'center', gap: 4 }}>
+          {[0, 0.3, 0.6].map((delay, i) => (
+            <motion.div key={i}
+              style={{ width: 6, height: 6, borderRadius: '50%', background: '#C8960C' }}
+              animate={{ opacity: [0.3, 1, 0.3] }}
+              transition={{ duration: 1, repeat: Infinity, delay }}
+            />
+          ))}
+        </div>
       )}
+
       {/* Sound waves when speaking */}
       {speaking && (
-        <>
-          <motion.path d="M68 30 Q72 34 68 38" fill="none" stroke="#4080FF" strokeWidth="1.5" strokeLinecap="round"
-            animate={{ opacity: [0, 1, 0] }} transition={{ duration: 0.8, repeat: Infinity, delay: 0 }} />
-          <motion.path d="M70 27 Q76 34 70 41" fill="none" stroke="#4080FF" strokeWidth="1.5" strokeLinecap="round"
-            animate={{ opacity: [0, 1, 0] }} transition={{ duration: 0.8, repeat: Infinity, delay: 0.2 }} />
-        </>
+        <div style={{ position: 'absolute', top: '30%', right: -12 }}>
+          {[0, 0.2].map((delay, i) => (
+            <motion.div key={i}
+              style={{ width: 8, height: 2 + i * 3, background: '#4080FF', borderRadius: 1, marginBottom: 2 }}
+              animate={{ opacity: [0, 1, 0], scaleX: [0.5, 1, 0.5] }}
+              transition={{ duration: 0.8, repeat: Infinity, delay }}
+            />
+          ))}
+        </div>
       )}
-    </svg>
+    </div>
   )
 }
 
