@@ -15,7 +15,6 @@ export default function WindowsMediaPlayerApp() {
   const [elapsed,  setElapsed]      = useState(0)
   const [volume,   setVolume]       = useState(0.8)
   const [muted,    setMuted]        = useState(false)
-  const [fullArea, setFullArea]     = useState(false)
   const [trackIdx, setTrackIdx]     = useState(0)
 
   // Sync from media store (file explorer double-click)
@@ -121,7 +120,7 @@ export default function WindowsMediaPlayerApp() {
           <div
             className="flex-1 flex items-center justify-center relative cursor-pointer"
             style={{ background: '#000000' }}
-            onClick={() => setFullArea((v) => !v)}
+            onClick={() => setPlaying((p) => !p)}
           >
             <video
               ref={videoRef}

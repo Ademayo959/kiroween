@@ -1,8 +1,7 @@
-import { useRef, useCallback, useEffect } from 'react'
-import { useState } from 'react'
+import { useState, useRef, useCallback, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useNotepadStore } from '../store/notepadStore'
-import { saveFileContent } from '../store/fileSystem'
+import { createFile, listChildren } from '../store/fileSystem'
 
 interface NotepadMenu {
   [key: string]: string[]
@@ -10,7 +9,7 @@ interface NotepadMenu {
 
 const MENU_ITEMS: NotepadMenu = {
   File: ['New', 'Open...', 'Save', 'Save As...', 'Page Setup...', 'Print...'],
-  Edit: ['Undo', 'Cut', 'Copy', 'Paste', 'Delete', 'Select All', 'Time/Date'],
+  Edit: ['Undo', 'Cut', 'Copy', 'Paste', 'Delete', 'Select All', 'Time/Date', 'Dictate'],
   Format: ['Word Wrap', 'Font...'],
   View: ['Status Bar'],
   Help: ['Help Topics', 'About Notepad'],
@@ -63,29 +62,39 @@ function useDictation(onChunk: (text: string) => void) {
 
 // ── Notepad ───────────────────────────────────────────────────────────────────
 export default function NotepadApp() {
-  // ── THE FIX: drive textarea from the store, not local state ──
-  // This makes Clippy's AI writes immediately visible in the textarea
-  const content      = useNotepadStore((s) => s.content)
-  const setContent   = useNotepadStore((s) => s.setContent)
-  const clearContent = useNotepadStore((s) => s.clearContent)
-  const currentFileId   = useNotepadStore((s) => s.currentFileId)
-  const currentFileName = useNotepadStore((s) => s.currentFileName)
+  // Drive textarea from store so Clippy AI writes are immediately visible
+  const content          = useNotepadStore((s) => s.content)
+  const fileId           = useNotepadStore((s) => s.fileId)
+  const currentFileName  = useNotepadStore((s) => s.currentFileName)
+  const setContent       = useNotepadStore((s) => s.setContent)
+  const openFileFn       = useNotepadStore((s) => s.openFile)
+  const newFile          = useNotepadStore((s) => s.newFile)
+  const saveFile         = useNotepadStore((s) => s.save)
 
-  const [openMenu,   setOpenMenu]   = useState<string | null>(null)
-  const [wordWrap,   setWordWrap]   = useState(true)
-  const [showAbout,  setShowAbout]  = useState(false)
+  const [openMenu,  setOpenMenu]  = useState<string | null>(null)
+  const [wordWrap,  setWordWrap]  = useState(true)
+  const [showAbout, setShowAbout] = useState(false)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
 
-  // Keep a ref of current content so dictation chunk always appends to latest
+  // Keep a ref of content so dictation chunk always appends to latest
   const contentRef = useRef(content)
   useEffect(() => { contentRef.current = content }, [content])
 
-  // Single write path — all changes go through the store
   const handleChange = useCallback((val: string) => {
     setContent(val)
   }, [setContent])
 
-  // Insert spoken chunk at cursor without stale closure
+  // Save As — creates a new file in My Documents
+  const saveAs = () => {
+    const name = window.prompt('Save this note as:', 'New Text Document.txt')
+    if (!name?.trim()) return
+    const filename = name.trim().toLowerCase().endsWith('.txt') ? name.trim() : `${name.trim()}.txt`
+    const file = createFile('my-docs', filename, content)
+    if (file) openFileFn(file.id)
+    else window.alert('A file with that name already exists in My Documents.')
+  }
+
+  // Insert dictation chunk at cursor
   const handleDictationChunk = useCallback((chunk: string) => {
     const ta = textareaRef.current
     if (!ta) return
@@ -109,16 +118,18 @@ export default function NotepadApp() {
 
       {/* ── Menu bar ── */}
       <div
-        className="flex items-center h-[20px] border-b border-[#D4D0C8] relative"
+        className="flex items-center gap-[2px] h-[22px] border-b border-[#D4D0C8] relative flex-shrink-0"
         style={{ background: '#ECE9D8' }}
         onClick={(e) => e.stopPropagation()}
       >
         {Object.keys(MENU_ITEMS).map((menu) => (
-          <div key={menu} className="relative">
+          <div key={menu} className="relative flex-shrink-0">
             <button
-              className={`px-2.5 h-[20px] text-[11px] ${
+              type="button"
+              className={`h-[21px] text-[11px] whitespace-nowrap ${
                 openMenu === menu ? 'bg-[#3160C8] text-white' : 'text-black hover:bg-[#D4D0C8]'
               }`}
+              style={{ padding: '0 7px' }}
               onClick={() => setOpenMenu(openMenu === menu ? null : menu)}
               onMouseEnter={() => openMenu && setOpenMenu(menu)}
             >
@@ -130,37 +141,49 @@ export default function NotepadApp() {
               <motion.div
                 initial={{ opacity: 0, y: -2 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="absolute top-[20px] left-0 min-w-[160px] z-50"
+                className="absolute top-[21px] left-0 min-w-[160px] z-50"
                 style={{ background: '#F5F4EA', border: '1px solid #808080', boxShadow: '2px 2px 4px rgba(0,0,0,0.3)' }}
               >
-                {MENU_ITEMS[menu].map((item) => (
-                  <button
-                    key={item}
-                    className="block w-full text-left px-6 py-[3px] text-[11px] hover:bg-[#3160C8] hover:text-white whitespace-nowrap"
-                    onClick={() => {
-                      if (item === 'New')        { clearContent() }
-                      if (item === 'About Notepad') setShowAbout(true)
-                      if (item === 'Word Wrap')   setWordWrap((w) => !w)
-                      if (item === 'Save' && currentFileId) {
-                        saveFileContent(currentFileId, content)
-                      }
-                      if (item === 'Time/Date') {
-                        const now = new Date()
-                        handleDictationChunk(now.toLocaleTimeString() + ' ' + now.toLocaleDateString())
-                      }
-                      setOpenMenu(null)
-                    }}
-                  >
-                    {item}
-                    {item === 'Word Wrap' && wordWrap ? ' ✓' : ''}
-                  </button>
-                ))}
+                {MENU_ITEMS[menu]
+                  .filter((item) => item !== 'Dictate' || voiceSupported)
+                  .map((item) => (
+                    <button
+                      key={item}
+                      type="button"
+                      className="block w-full text-left px-6 py-[3px] text-[11px] hover:bg-[#3160C8] hover:text-white whitespace-nowrap"
+                      onClick={() => {
+                        if (item === 'New')        { newFile() }
+                        if (item === 'Save')       { if (fileId) saveFile(); else saveAs() }
+                        if (item === 'Save As...') { saveAs() }
+                        if (item === 'Open...') {
+                          const name = window.prompt('Enter a filename from My Documents:', 'notes.txt')
+                          if (name) {
+                            const file = listChildren('my-docs').find((n) => n.name.toLowerCase() === name.trim().toLowerCase() && n.type === 'file')
+                            if (file) openFileFn(file.id)
+                            else window.alert('That file was not found in My Documents.')
+                          }
+                        }
+                        if (item === 'About Notepad') setShowAbout(true)
+                        if (item === 'Word Wrap')     setWordWrap((w) => !w)
+                        if (item === 'Dictate')       toggleDictation()
+                        if (item === 'Time/Date') {
+                          const now = new Date()
+                          handleDictationChunk(now.toLocaleTimeString() + ' ' + now.toLocaleDateString())
+                        }
+                        setOpenMenu(null)
+                      }}
+                    >
+                      {item === 'Dictate' && listening ? 'Stop Dictation' : item}
+                      {item === 'Word Wrap' && wordWrap ? ' ✓' : ''}
+                      {item === 'Dictate' && listening ? ' ✓' : ''}
+                    </button>
+                  ))}
               </motion.div>
             )}
           </div>
         ))}
 
-        {/* Dictate button */}
+        {/* Mic button — right-aligned */}
         {voiceSupported && (
           <div className="ml-auto flex items-center pr-1">
             <button
@@ -170,21 +193,30 @@ export default function NotepadApp() {
               style={{
                 background: listening ? 'linear-gradient(180deg, #E04040, #B02020)' : 'linear-gradient(180deg, #FFFFFF, #D8D4C8)',
                 border: `1px solid ${listening ? '#901010' : '#909090'}`,
-                borderRadius: 2,
-                color: listening ? '#FFFFFF' : '#333333',
-                boxShadow: listening ? 'inset 0 1px 0 rgba(255,255,255,0.3), 0 0 4px rgba(220,40,40,0.4)' : 'inset 0 1px 0 rgba(255,255,255,0.8)',
+                borderRadius: 2, color: listening ? '#FFFFFF' : '#333333',
+                boxShadow: listening ? 'inset 0 1px 0 rgba(255,255,255,0.3)' : 'inset 0 1px 0 rgba(255,255,255,0.8)',
               }}
             >
-              <img
-                src={listening ? '/icons/microphone-active.svg' : '/icons/microphone.svg'}
-                width={12} height={12} alt=""
-                style={{ imageRendering: 'crisp-edges' }}
-              />
+              <img src={listening ? '/icons/microphone-active.svg' : '/icons/microphone.svg'} width={12} height={12} alt="" />
               <span>{listening ? 'Stop' : 'Dictate'}</span>
             </button>
           </div>
         )}
       </div>
+
+      {/* Filename indicator */}
+      {currentFileName !== 'Untitled' && (
+        <div className="flex items-center gap-2 px-2 h-[18px] flex-shrink-0"
+          style={{ background: '#F0EEE6', borderBottom: '1px solid #D4D0C8' }}>
+          <img src="/icons/notepad.png" width={12} height={12} alt="" />
+          <span className="text-[10px] text-[#444] flex-1 truncate">{currentFileName}</span>
+          {fileId && (
+            <button className="text-[10px] text-[#3160C8] hover:underline" onClick={saveFile}>
+              Save
+            </button>
+          )}
+        </div>
+      )}
 
       {/* Dictation status banner */}
       <AnimatePresence>
@@ -205,24 +237,7 @@ export default function NotepadApp() {
         )}
       </AnimatePresence>
 
-      {/* Filename indicator */}
-      {currentFileName !== 'Untitled' && (
-        <div className="flex items-center gap-2 px-2 h-[18px] flex-shrink-0"
-          style={{ background: '#F0EEE6', borderBottom: '1px solid #D4D0C8' }}>
-          <img src="/icons/notepad.png" width={12} height={12} alt="" />
-          <span className="text-[10px] text-[#444]">{currentFileName}</span>
-          {currentFileId && (
-            <button
-              className="ml-auto text-[10px] text-[#3160C8] hover:underline"
-              onClick={() => currentFileId && saveFileContent(currentFileId, content)}
-            >
-              Save
-            </button>
-          )}
-        </div>
-      )}
-
-      {/* ── Textarea — driven entirely by notepadStore ── */}
+      {/* ── Textarea — driven by store so Clippy AI writes are visible instantly ── */}
       <textarea
         ref={textareaRef}
         value={content}
@@ -243,17 +258,15 @@ export default function NotepadApp() {
       />
 
       {/* Status bar */}
-      <div
-        className="flex items-center justify-between px-2 h-[18px] flex-shrink-0"
-        style={{ background: '#ECE9D8', borderTop: '1px solid #C0BDB4' }}
-      >
+      <div className="flex items-center justify-between px-2 h-[18px] flex-shrink-0"
+        style={{ background: '#ECE9D8', borderTop: '1px solid #C0BDB4' }}>
         <span className="text-[10px] text-[#555]">
           {content.length} chars · {content.split(/\s+/).filter(Boolean).length} words
         </span>
-        {voiceSupported && (
+        {listening && (
           <span className="text-[10px] text-[#555] flex items-center gap-1">
-            <img src={listening ? '/icons/microphone-active.svg' : '/icons/microphone.svg'} width={10} height={10} alt="" />
-            {listening ? 'Recording...' : 'Dictation ready'}
+            <img src="/icons/microphone-active.svg" width={10} height={10} alt="" />
+            Recording
           </span>
         )}
       </div>
@@ -266,8 +279,7 @@ export default function NotepadApp() {
             className="absolute inset-0 bg-black/20 flex items-center justify-center z-50"
             onClick={() => setShowAbout(false)}
           >
-            <motion.div
-              initial={{ scale: 0.95 }} animate={{ scale: 1 }}
+            <motion.div initial={{ scale: 0.95 }} animate={{ scale: 1 }}
               className="p-4 rounded-sm"
               style={{ background: '#ECE9D8', border: '2px solid #0A246A', boxShadow: '4px 4px 10px rgba(0,0,0,0.4)', minWidth: 280 }}
               onClick={(e) => e.stopPropagation()}
@@ -277,7 +289,7 @@ export default function NotepadApp() {
                 About Re:OS Notepad
               </div>
               <p className="text-[11px] mb-1">Re:OS Notepad — a resurrection of the classic text editor.</p>
-              <p className="text-[11px] mb-4 text-[#555]">AI-aware. Dictation-enabled. Powered by Web Speech API.</p>
+              <p className="text-[11px] mb-4 text-[#555]">AI-aware. Dictation-enabled. Save/Open files from My Documents.</p>
               <button className="px-4 py-1 text-[11px] rounded-sm border border-[#808080]"
                 style={{ background: 'linear-gradient(180deg, #FFFFFF, #E4E2D6)' }}
                 onClick={() => setShowAbout(false)}>

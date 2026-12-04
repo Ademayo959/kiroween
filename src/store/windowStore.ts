@@ -109,7 +109,7 @@ const APP_DEFAULTS: Record<AppId, Omit<WindowState, 'id' | 'zIndex' | 'isMinimiz
     height: 420,
     minWidth: 280,
     minHeight: 300,
-    icon: '/icons/clippy.svg',
+    icon: '/icons/clippy.png',
   },
   calculator: {
     appId: 'calculator',
@@ -142,7 +142,7 @@ const APP_DEFAULTS: Record<AppId, Omit<WindowState, 'id' | 'zIndex' | 'isMinimiz
     height: 116,
     minWidth: 275,
     minHeight: 116,
-    icon: '/icons/winamp.svg',
+    icon: '/icons/winamp.png',
   },
   solitaire: {
     appId: 'solitaire',
@@ -153,7 +153,7 @@ const APP_DEFAULTS: Record<AppId, Omit<WindowState, 'id' | 'zIndex' | 'isMinimiz
     height: 500,
     minWidth: 580,
     minHeight: 420,
-    icon: '/icons/solitaire.svg',
+    icon: '/icons/solitaire.png',
   },
   'windows-media-player': {
     appId: 'windows-media-player',
@@ -175,7 +175,7 @@ const APP_DEFAULTS: Record<AppId, Omit<WindowState, 'id' | 'zIndex' | 'isMinimiz
     height: 500,
     minWidth: 380,
     minHeight: 440,
-    icon: '/icons/clippy.svg',
+    icon: '/icons/clippy.png',
   },
   paint: {
     appId: 'paint',

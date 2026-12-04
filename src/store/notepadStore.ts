@@ -1,28 +1,29 @@
 import { create } from 'zustand'
+import { getNode, updateFile } from './fileSystem'
 
 interface NotepadStore {
   content: string
-  currentFileId: string | null
+  fileId: string | null
   currentFileName: string
   setContent: (text: string) => void
+  openFile: (id: string) => void
+  newFile: () => void
+  save: () => void
   appendContent: (text: string) => void
   clearContent: () => void
-  openFile: (id: string, name: string, content: string) => void
 }
 
 export const useNotepadStore = create<NotepadStore>((set) => ({
   content: '',
-  currentFileId: null,
+  fileId: null,
   currentFileName: 'Untitled',
   setContent: (text) => set({ content: text }),
+  openFile: (id) => set({ fileId: id, content: getNode(id)?.content ?? '', currentFileName: getNode(id)?.name ?? 'Untitled' }),
+  newFile: () => set({ fileId: null, content: '', currentFileName: 'Untitled' }),
+  save: () => {
+    const state = useNotepadStore.getState()
+    if (state.fileId) updateFile(state.fileId, state.content)
+  },
   appendContent: (text) => set((s) => ({ content: s.content + text })),
-  clearContent: () => set({ content: '', currentFileId: null, currentFileName: 'Untitled' }),
-  openFile: (id, name, content) => set({ content, currentFileId: id, currentFileName: name }),
+  clearContent: () => set({ content: '', fileId: null, currentFileName: 'Untitled' }),
 }))
-
-/** Returns the video key if content is a video reference, else null */
-export function getVideoKey(content: string): string | null {
-  if (content.startsWith('__VIDEO__:')) return content.slice(10)
-  return null
-}
-

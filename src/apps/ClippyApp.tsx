@@ -144,8 +144,8 @@ const APP_SUGGESTIONS: { label: string; appId: AppId; icon: string }[] = [
   { label: 'Calculator', appId: 'calculator',         icon: '/icons/calculator.png' },
   { label: 'Explorer',   appId: 'file-explorer',      icon: '/icons/file-explorer.png' },
   { label: 'IE',         appId: 'internet-explorer',  icon: '/icons/internet-explorer.png' },
-  { label: 'Winamp',     appId: 'winamp',             icon: '/icons/winamp.svg' },
-  { label: 'Solitaire',  appId: 'solitaire',          icon: '/icons/solitaire.svg' },
+  { label: 'Winamp',     appId: 'winamp',             icon: '/icons/winamp.png' },
+  { label: 'Solitaire',  appId: 'solitaire',          icon: '/icons/solitaire.png' },
   { label: 'My Docs',    appId: 'my-documents',       icon: '/icons/my-documents.png' },
   { label: 'My PC',      appId: 'my-computer',        icon: '/icons/my-computer.png' },
 ]
@@ -391,7 +391,7 @@ export default function ClippyApp() {
             className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
           >
             {msg.role === 'model' && (
-              <img src="/icons/clippy.svg" width={16} height={16} alt="" className="mr-1 mt-1 flex-shrink-0" />
+              <img src="/icons/clippy.png" width={16} height={16} alt="" className="mr-1 mt-1 flex-shrink-0" />
             )}
             <div
               className="max-w-[86%] px-2 py-1.5 text-[11px] leading-relaxed"
