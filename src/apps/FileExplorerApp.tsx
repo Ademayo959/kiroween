@@ -1,9 +1,14 @@
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useRef } from 'react'
 import {
   getNode, listChildren, getDisplayPath,
   emptyRecycleBin, restoreFromRecycleBin,
+  createFolder, createFile, renameNode, moveToRecycleBin,
+  getFileContent,
   type FsNode,
 } from '../store/fileSystem'
+import { useNotepadStore, getVideoKey } from '../store/notepadStore'
+import { useMediaStore } from '../store/mediaStore'
+import { useWindowStore } from '../store/windowStore'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Props
@@ -95,6 +100,19 @@ export default function FileExplorerApp({ root = 'my-docs' }: FileExplorerAppPro
   const [histIdx, setHistIdx] = useState(0)
   const [selected, setSelected] = useState<string | null>(null)
   const [view, setView] = useState<'icons' | 'list' | 'details'>('icons')
+  const [, forceRender] = useState(0)
+  const refresh = () => forceRender((n) => n + 1)
+
+  // Context menu state
+  const [ctxMenu, setCtxMenu] = useState<{ x: number; y: number; nodeId: string | null } | null>(null)
+  // Rename inline state
+  const [renaming, setRenaming] = useState<string | null>(null)
+  const [renameVal, setRenameVal] = useState('')
+  const renameRef = useRef<HTMLInputElement>(null)
+
+  const openFile   = useNotepadStore((s) => s.openFile)
+  const playVideo  = useMediaStore((s) => s.playVideo)
+  const openWindow = useWindowStore((s) => s.openWindow)
 
   const currentId   = history[histIdx]
   const currentNode = getNode(currentId)
@@ -106,6 +124,7 @@ export default function FileExplorerApp({ root = 'my-docs' }: FileExplorerAppPro
     setHistory(prev => [...prev.slice(0, histIdx + 1), id])
     setHistIdx(i => i + 1)
     setSelected(null)
+    setCtxMenu(null)
   }, [histIdx])
 
   const goBack    = () => { if (histIdx > 0) { setHistIdx(i => i - 1); setSelected(null) } }
@@ -116,21 +135,75 @@ export default function FileExplorerApp({ root = 'my-docs' }: FileExplorerAppPro
   const canForward = histIdx < history.length - 1
   const canUp      = !!getNode(currentId)?.parentId
 
+  // Open file: text files → Notepad, folders → navigate
   const handleDoubleClick = (node: FsNode) => {
-    if (node.type === 'folder' || node.type === 'drive') navigate(node.id)
+    if (node.type === 'folder' || node.type === 'drive') {
+      navigate(node.id)
+    } else if (node.type === 'file') {
+      const content = getFileContent(node.id)
+      const videoKey = getVideoKey(content)
+      if (videoKey) {
+        playVideo(videoKey, node.name)
+        openWindow('windows-media-player')
+      } else {
+        openFile(node.id, node.name, content)
+        openWindow('notepad')
+      }
+    }
   }
 
   const handleTask = (action?: string) => {
     if (!action) return
-    if (action === 'empty-bin')   { emptyRecycleBin(); setSelected(null) }
-    if (action === 'restore-all' && selected) { restoreFromRecycleBin(selected); setSelected(null) }
+    if (action === 'empty-bin')   { emptyRecycleBin(); setSelected(null); refresh() }
+    if (action === 'restore-all' && selected) { restoreFromRecycleBin(selected); setSelected(null); refresh() }
     if (action.startsWith('nav:')) navigate(action.slice(4))
+    if (action === 'new-folder') {
+      const f = createFolder(currentId, 'New Folder')
+      refresh()
+      // Auto-start rename
+      setRenaming(f.id)
+      setRenameVal('New Folder')
+      setTimeout(() => renameRef.current?.select(), 50)
+    }
+    if (action === 'new-file') {
+      const f = createFile(currentId, 'New Text Document.txt')
+      refresh()
+      setRenaming(f.id)
+      setRenameVal('New Text Document.txt')
+      setTimeout(() => renameRef.current?.select(), 50)
+    }
+    setCtxMenu(null)
+  }
+
+  const commitRename = () => {
+    if (renaming && renameVal.trim()) {
+      renameNode(renaming, renameVal.trim())
+    }
+    setRenaming(null)
+    refresh()
+  }
+
+  const handleDelete = (id: string) => {
+    moveToRecycleBin(id)
+    setSelected(null)
+    setCtxMenu(null)
+    refresh()
+  }
+
+  const handleContextMenu = (e: React.MouseEvent, nodeId: string | null) => {
+    e.preventDefault()
+    e.stopPropagation()
+    setCtxMenu({ x: e.clientX, y: e.clientY, nodeId })
   }
 
   const selectedNode = selected ? (getNode(selected) ?? null) : null
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', fontSize: 11, fontFamily: 'Tahoma, sans-serif', background: '#ECE9D8', userSelect: 'none' }}>
+    <div
+      style={{ display: 'flex', flexDirection: 'column', height: '100%', fontSize: 11, fontFamily: 'Tahoma, sans-serif', background: '#ECE9D8', userSelect: 'none' }}
+      onClick={() => setCtxMenu(null)}
+      onContextMenu={(e) => handleContextMenu(e, null)}
+    >
 
       {/* ── Menu bar ── */}
       <MenuBar />
@@ -157,10 +230,25 @@ export default function FileExplorerApp({ root = 'my-docs' }: FileExplorerAppPro
         />
 
         {/* File area */}
-        <div style={{ flex: 1, background: '#fff', overflow: 'auto' }}>
+        <div
+          style={{ flex: 1, background: '#fff', overflow: 'auto', position: 'relative' }}
+          onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); setCtxMenu({ x: e.clientX, y: e.clientY, nodeId: null }) }}
+        >
           {locType === 'my-computer'
             ? <MyComputerView nodes={children} selected={selected} onSelect={setSelected} onDoubleClick={handleDoubleClick} />
-            : <FileView items={children} view={view} selected={selected} onSelect={setSelected} onDoubleClick={handleDoubleClick} />
+            : <FileView
+                items={children}
+                view={view}
+                selected={selected}
+                onSelect={setSelected}
+                onDoubleClick={handleDoubleClick}
+                onContextMenu={(e, id) => handleContextMenu(e, id)}
+                renaming={renaming}
+                renameVal={renameVal}
+                renameRef={renameRef}
+                onRenameChange={setRenameVal}
+                onRenameCommit={commitRename}
+              />
           }
         </div>
       </div>
@@ -169,7 +257,56 @@ export default function FileExplorerApp({ root = 'my-docs' }: FileExplorerAppPro
       <div style={{ height: 18, display: 'flex', alignItems: 'center', padding: '0 8px', borderTop: '1px solid #C0BDB4', background: '#ECE9D8', fontSize: 11, color: '#444', flexShrink: 0 }}>
         {selected ? '1 object(s) selected' : `${children.length} object(s)`}
       </div>
+
+      {/* ── Context menu ── */}
+      {ctxMenu && (
+        <div
+          style={{
+            position: 'fixed', left: ctxMenu.x, top: ctxMenu.y, zIndex: 99999,
+            background: '#F5F4EA', border: '1px solid #808080',
+            boxShadow: '2px 2px 6px rgba(0,0,0,0.3)', minWidth: 160,
+          }}
+          onClick={(e) => e.stopPropagation()}
+        >
+          {ctxMenu.nodeId ? (
+            // Right-clicked on a file/folder
+            <>
+              <CtxItem label="Open" onClick={() => { const n = getNode(ctxMenu.nodeId!); if (n) handleDoubleClick(n); setCtxMenu(null) }} />
+              <CtxItem label="Rename" onClick={() => { setRenaming(ctxMenu.nodeId); setRenameVal(getNode(ctxMenu.nodeId!)?.name ?? ''); setCtxMenu(null); setTimeout(() => renameRef.current?.select(), 50) }} />
+              <div style={{ borderTop: '1px solid #C0BDB4', margin: '2px 0' }} />
+              <CtxItem label="Delete" onClick={() => handleDelete(ctxMenu.nodeId!)} danger />
+            </>
+          ) : (
+            // Right-clicked on empty space
+            <>
+              <CtxItem label="New Folder" onClick={() => handleTask('new-folder')} />
+              <CtxItem label="New Text Document" onClick={() => handleTask('new-file')} />
+              <div style={{ borderTop: '1px solid #C0BDB4', margin: '2px 0' }} />
+              <CtxItem label="Refresh" onClick={() => { refresh(); setCtxMenu(null) }} />
+            </>
+          )}
+        </div>
+      )}
     </div>
+  )
+}
+
+function CtxItem({ label, onClick, danger = false }: { label: string; onClick: () => void; danger?: boolean }) {
+  const [hover, setHover] = useState(false)
+  return (
+    <button
+      onClick={onClick}
+      onMouseEnter={() => setHover(true)}
+      onMouseLeave={() => setHover(false)}
+      style={{
+        display: 'block', width: '100%', textAlign: 'left',
+        padding: '3px 20px', fontSize: 11, border: 'none', cursor: 'default',
+        background: hover ? '#316AC5' : 'transparent',
+        color: hover ? '#fff' : danger ? '#C00000' : '#000',
+      }}
+    >
+      {label}
+    </button>
   )
 }
 
@@ -531,12 +668,18 @@ function SectionHeading({ title }: { title: string }) {
 // ─────────────────────────────────────────────────────────────────────────────
 // File view — icons / list / details
 // ─────────────────────────────────────────────────────────────────────────────
-function FileView({ items, view, selected, onSelect, onDoubleClick }: {
+function FileView({ items, view, selected, onSelect, onDoubleClick, onContextMenu, renaming, renameVal, renameRef, onRenameChange, onRenameCommit }: {
   items: FsNode[]
   view: 'icons' | 'list' | 'details'
   selected: string | null
   onSelect(id: string): void
   onDoubleClick(n: FsNode): void
+  onContextMenu(e: React.MouseEvent, id: string): void
+  renaming: string | null
+  renameVal: string
+  renameRef: React.RefObject<HTMLInputElement | null>
+  onRenameChange(v: string): void
+  onRenameCommit(): void
 }) {
   if (items.length === 0) {
     return (
@@ -552,37 +695,33 @@ function FileView({ items, view, selected, onSelect, onDoubleClick }: {
         <thead>
           <tr style={{ background: '#ECE9D8', borderBottom: '1px solid #C0BDB4' }}>
             {['Name', 'Size', 'Type', 'Date Modified'].map(h => (
-              <th key={h} style={{
-                textAlign: 'left', padding: '2px 8px', fontWeight: 'bold',
-                borderRight: '1px solid #C0BDB4', cursor: 'default',
-              }}>
-                {h}
-              </th>
+              <th key={h} style={{ textAlign: 'left', padding: '2px 8px', fontWeight: 'bold', borderRight: '1px solid #C0BDB4', cursor: 'default' }}>{h}</th>
             ))}
           </tr>
         </thead>
         <tbody>
           {items.map(item => (
-            <tr key={item.id} style={{
-              background: selected === item.id ? '#316AC5' : 'transparent',
-              color:      selected === item.id ? '#fff' : '#000',
-              cursor: 'default',
-            }}
+            <tr key={item.id}
+              style={{ background: selected === item.id ? '#316AC5' : 'transparent', color: selected === item.id ? '#fff' : '#000', cursor: 'default' }}
               onClick={() => onSelect(item.id)}
               onDoubleClick={() => onDoubleClick(item)}
+              onContextMenu={(e) => onContextMenu(e, item.id)}
             >
               <td style={{ padding: '2px 8px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                   <img src={item.icon} alt="" width={16} height={16} draggable={false} />
-                  <span>{item.name}</span>
+                  {renaming === item.id ? (
+                    <input ref={renameRef} value={renameVal} onChange={(e) => onRenameChange(e.target.value)}
+                      onBlur={onRenameCommit} onKeyDown={(e) => { if (e.key === 'Enter') onRenameCommit(); if (e.key === 'Escape') onRenameCommit() }}
+                      style={{ fontSize: 11, border: '1px solid #3160C8', outline: 'none', padding: '0 2px', width: 120 }}
+                      onClick={(e) => e.stopPropagation()} autoFocus
+                    />
+                  ) : <span>{item.name}</span>}
                 </div>
               </td>
               <td style={{ padding: '2px 8px', whiteSpace: 'nowrap' }}>{item.size ?? ''}</td>
               <td style={{ padding: '2px 8px', whiteSpace: 'nowrap' }}>
-                {item.type === 'folder' ? 'File Folder'
-                  : item.type === 'drive' ? 'Local Disk'
-                  : item.type === 'recycled' ? 'Recycled'
-                  : (item.name.split('.').pop()?.toUpperCase() ?? '') + ' File'}
+                {item.type === 'folder' ? 'File Folder' : item.type === 'drive' ? 'Local Disk' : item.type === 'recycled' ? 'Recycled' : (item.name.split('.').pop()?.toUpperCase() ?? '') + ' File'}
               </td>
               <td style={{ padding: '2px 8px', whiteSpace: 'nowrap' }}>{item.modified}</td>
             </tr>
@@ -596,41 +735,52 @@ function FileView({ items, view, selected, onSelect, onDoubleClick }: {
     return (
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 2, padding: 4 }}>
         {items.map(item => (
-          <div key={item.id} style={{
-            display: 'flex', alignItems: 'center', gap: 6,
-            padding: '2px 6px', cursor: 'default',
-            background: selected === item.id ? '#316AC5' : 'transparent',
-            color:      selected === item.id ? '#fff' : '#000',
-            borderRadius: 2,
-          }}
+          <div key={item.id}
+            style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '2px 6px', cursor: 'default', background: selected === item.id ? '#316AC5' : 'transparent', color: selected === item.id ? '#fff' : '#000', borderRadius: 2 }}
             onClick={() => onSelect(item.id)}
             onDoubleClick={() => onDoubleClick(item)}
+            onContextMenu={(e) => onContextMenu(e, item.id)}
           >
             <img src={item.icon} alt="" width={16} height={16} draggable={false} style={{ flexShrink: 0 }} />
-            <span style={{ fontSize: 11, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{item.name}</span>
+            {renaming === item.id ? (
+              <input ref={renameRef} value={renameVal} onChange={(e) => onRenameChange(e.target.value)}
+                onBlur={onRenameCommit} onKeyDown={(e) => { if (e.key === 'Enter') onRenameCommit() }}
+                style={{ fontSize: 11, border: '1px solid #3160C8', outline: 'none', padding: '0 2px' }}
+                onClick={(e) => e.stopPropagation()} autoFocus
+              />
+            ) : <span style={{ fontSize: 11, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{item.name}</span>}
           </div>
         ))}
       </div>
     )
   }
 
-  // ── Icons view — matches XP: 48px icon, name, then small grey type+size below
+  // Icons view
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', alignContent: 'flex-start', gap: 4, padding: 8 }}>
       {items.map(item => (
-        <FileIcon key={item.id} node={item} selected={selected} onSelect={onSelect} onDoubleClick={onDoubleClick} size={48} />
+        <FileIcon key={item.id} node={item} selected={selected} onSelect={onSelect} onDoubleClick={onDoubleClick}
+          onContextMenu={onContextMenu} size={48}
+          renaming={renaming} renameVal={renameVal} renameRef={renameRef} onRenameChange={onRenameChange} onRenameCommit={onRenameCommit}
+        />
       ))}
     </div>
   )
 }
 
-// ── Shared icon tile — used in both icons view and My Computer ──────────────
-function FileIcon({ node, selected, onSelect, onDoubleClick, size }: {
+// ── Shared icon tile ─────────────────────────────────────────────────────────
+function FileIcon({ node, selected, onSelect, onDoubleClick, onContextMenu, size, renaming, renameVal, renameRef, onRenameChange, onRenameCommit }: {
   node: FsNode
   selected: string | null
   onSelect(id: string): void
   onDoubleClick(n: FsNode): void
+  onContextMenu?: (e: React.MouseEvent, id: string) => void
   size: number
+  renaming?: string | null
+  renameVal?: string
+  renameRef?: React.RefObject<HTMLInputElement | null>
+  onRenameChange?: (v: string) => void
+  onRenameCommit?: () => void
 }) {
   const isSel = selected === node.id
   const typeLine = node.type === 'folder' ? 'File Folder'
@@ -641,6 +791,7 @@ function FileIcon({ node, selected, onSelect, onDoubleClick, size }: {
     <div
       onClick={() => onSelect(node.id)}
       onDoubleClick={() => onDoubleClick(node)}
+      onContextMenu={(e) => onContextMenu?.(e, node.id)}
       style={{
         display: 'flex', flexDirection: 'column', alignItems: 'center',
         width: size + 24, padding: 4, cursor: 'default', borderRadius: 2,
@@ -649,21 +800,27 @@ function FileIcon({ node, selected, onSelect, onDoubleClick, size }: {
         border: isSel ? '1px dotted rgba(255,255,255,0.8)' : '1px solid transparent',
       }}
     >
-      <img
-        src={node.icon} alt="" width={size} height={size} draggable={false}
-        style={{ filter: isSel ? 'brightness(1.2)' : undefined }}
-      />
-      {/* name */}
-      <span style={{
-        fontSize: 11, textAlign: 'center', marginTop: 2,
-        maxWidth: size + 20, wordBreak: 'break-word', lineHeight: 1.2,
-      }}>
-        {node.name}
-      </span>
-      {/* type + size in grey — just like XP's large icon view */}
+      <img src={node.icon} alt="" width={size} height={size} draggable={false}
+        style={{ filter: isSel ? 'brightness(1.2)' : undefined }} />
+      {renaming === node.id ? (
+        <input
+          ref={renameRef}
+          value={renameVal ?? node.name}
+          onChange={(e) => onRenameChange?.(e.target.value)}
+          onBlur={onRenameCommit}
+          onKeyDown={(e) => { if (e.key === 'Enter') onRenameCommit?.(); if (e.key === 'Escape') onRenameCommit?.() }}
+          style={{ fontSize: 11, border: '1px solid #3160C8', outline: 'none', padding: '0 2px', textAlign: 'center', width: size + 16, marginTop: 2 }}
+          onClick={(e) => e.stopPropagation()}
+          autoFocus
+        />
+      ) : (
+        <span style={{ fontSize: 11, textAlign: 'center', marginTop: 2, maxWidth: size + 20, wordBreak: 'break-word', lineHeight: 1.2 }}>
+          {node.name}
+        </span>
+      )}
       {!isSel && (
         <span style={{ fontSize: 10, color: '#666', textAlign: 'center', lineHeight: 1.2 }}>
-          {typeLine}{node.size ? `\n${node.size}` : ''}
+          {typeLine}{node.size ? ` · ${node.size}` : ''}
         </span>
       )}
     </div>

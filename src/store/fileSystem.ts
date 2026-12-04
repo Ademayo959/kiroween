@@ -48,7 +48,7 @@ add({ id: 'user-desktop', name: 'Desktop',                type: 'folder', parent
 add({ id: 'my-docs',     name: 'My Documents', type: 'folder', parentId: 'user-folder', icon: '/icons/my-documents.png', children: ['my-pictures', 'my-music', 'my-videos', 'file-notes', 'file-resume', 'file-budget', 'file-report'], modified: '15/03/2024' })
 add({ id: 'my-pictures', name: 'My Pictures',  type: 'folder', parentId: 'my-docs',     icon: '/icons/my-pictures.png',  children: ['file-bliss', 'file-screenshot'], modified: '12/03/2024' })
 add({ id: 'my-music',    name: 'My Music',     type: 'folder', parentId: 'my-docs',     icon: '/icons/my-music.png',     children: ['file-playlist', 'file-wpl'],     modified: '14/03/2024' })
-add({ id: 'my-videos',   name: 'My Videos',    type: 'folder', parentId: 'my-docs',     icon: '/icons/folder.png',       children: [],                                modified: '10/03/2024' })
+add({ id: 'my-videos',   name: 'My Videos',    type: 'folder', parentId: 'my-docs',     icon: '/icons/folder.png',       children: ['file-rickroll', 'file-shuttle', 'file-billgates'],  modified: '10/03/2024' })
 
 // ── Files inside My Documents ─────────────────────────────────────────────
 add({ id: 'file-notes',      name: 'notes.txt',          type: 'file', parentId: 'my-docs',     icon: '/icons/notepad.png', size: '1 KB',   modified: '15/03/2024', content: 'Hello, World!\n\nThis is a sample notes file.' })
@@ -63,6 +63,10 @@ add({ id: 'file-screenshot', name: 'screenshot.png',     type: 'file', parentId:
 // ── Files inside My Music ────────────────────────────────────────────────
 add({ id: 'file-playlist',   name: 'playlist.m3u',       type: 'file', parentId: 'my-music',    icon: '/icons/notepad.png', size: '2 KB',   modified: '14/03/2024' })
 add({ id: 'file-wpl',        name: 'favourites.wpl',     type: 'file', parentId: 'my-music',    icon: '/icons/notepad.png', size: '4 KB',   modified: '10/03/2024' })
+// ── Video files ──────────────────────────────────────────────────────────
+add({ id: 'file-rickroll',   name: 'Never Gonna Give You Up.mp4', type: 'file', parentId: 'my-videos', icon: '/icons/windows-media-player.svg', size: '18 MB', modified: '01/04/2024', content: '__VIDEO__:rickroll' })
+add({ id: 'file-shuttle',    name: 'Space Shuttle Launch.mp4',    type: 'file', parentId: 'my-videos', icon: '/icons/windows-media-player.svg', size: '22 MB', modified: '01/04/2024', content: '__VIDEO__:shuttle' })
+add({ id: 'file-billgates',  name: "Hello, I'm Bill Gates.mp4",   type: 'file', parentId: 'my-videos', icon: '/icons/windows-media-player.svg', size: '15 MB', modified: '01/04/2024', content: '__VIDEO__:billgates' })
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Helpers
@@ -148,4 +152,76 @@ export function emptyRecycleBin(): void {
     bin.children.forEach((id) => { delete nodes[id] })
     bin.children = []
   }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Mutations — file/folder creation, rename, move
+// ─────────────────────────────────────────────────────────────────────────────
+
+let nodeCounter = 1000
+
+/** Create a new folder inside parentId. Returns the new node. */
+export function createFolder(parentId: string, name: string): FsNode {
+  const id = `folder-${++nodeCounter}`
+  const now = new Date().toLocaleDateString('en-GB')
+  const node: FsNode = {
+    id, name, type: 'folder', parentId,
+    icon: '/icons/folder.png', children: [], modified: now,
+  }
+  nodes[id] = node
+  const parent = nodes[parentId]
+  if (parent) { parent.children = [...(parent.children ?? []), id] }
+  return node
+}
+
+/** Create a new text file inside parentId. Returns the new node. */
+export function createFile(parentId: string, name: string, content = ''): FsNode {
+  const id = `file-${++nodeCounter}`
+  const now = new Date().toLocaleDateString('en-GB')
+  const node: FsNode = {
+    id, name, type: 'file', parentId,
+    icon: '/icons/notepad.png', content, size: `${content.length} B`, modified: now,
+  }
+  nodes[id] = node
+  const parent = nodes[parentId]
+  if (parent) { parent.children = [...(parent.children ?? []), id] }
+  return node
+}
+
+/** Rename a node. */
+export function renameNode(id: string, newName: string): void {
+  const node = nodes[id]
+  if (!node) return
+  node.name = newName
+  node.modified = new Date().toLocaleDateString('en-GB')
+}
+
+/** Move a node to a new parent folder. */
+export function moveNode(id: string, newParentId: string): void {
+  const node = nodes[id]
+  if (!node || node.parentId === newParentId) return
+  // Remove from old parent
+  if (node.parentId) {
+    const old = nodes[node.parentId]
+    if (old?.children) old.children = old.children.filter((c) => c !== id)
+  }
+  // Add to new parent
+  node.parentId = newParentId
+  const newParent = nodes[newParentId]
+  if (newParent) { newParent.children = [...(newParent.children ?? []), id] }
+  node.modified = new Date().toLocaleDateString('en-GB')
+}
+
+/** Get file content. */
+export function getFileContent(id: string): string {
+  return nodes[id]?.content ?? ''
+}
+
+/** Save file content. */
+export function saveFileContent(id: string, content: string): void {
+  const node = nodes[id]
+  if (!node) return
+  node.content = content
+  node.size = `${content.length} B`
+  node.modified = new Date().toLocaleDateString('en-GB')
 }

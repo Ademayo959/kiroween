@@ -11,6 +11,9 @@ export type AppId =
   | 'file-explorer'
   | 'winamp'
   | 'solitaire'
+  | 'windows-media-player'
+  | 'clippy-game'
+  | 'paint'
 
 export interface WindowState {
   id: string
@@ -151,6 +154,39 @@ const APP_DEFAULTS: Record<AppId, Omit<WindowState, 'id' | 'zIndex' | 'isMinimiz
     minWidth: 580,
     minHeight: 420,
     icon: '/icons/solitaire.svg',
+  },
+  'windows-media-player': {
+    appId: 'windows-media-player',
+    title: 'Windows Media Player',
+    x: 160,
+    y: 60,
+    width: 660,
+    height: 480,
+    minWidth: 480,
+    minHeight: 360,
+    icon: '/icons/windows-media-player.svg',
+  },
+  'clippy-game': {
+    appId: 'clippy-game',
+    title: 'Clippy\'s Quiz Challenge',
+    x: 200,
+    y: 80,
+    width: 420,
+    height: 500,
+    minWidth: 380,
+    minHeight: 440,
+    icon: '/icons/clippy.svg',
+  },
+  paint: {
+    appId: 'paint',
+    title: 'Paint',
+    x: 140,
+    y: 70,
+    width: 640,
+    height: 500,
+    minWidth: 400,
+    minHeight: 320,
+    icon: '/icons/paint.svg',
   },
 }
 

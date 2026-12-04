@@ -1,6 +1,8 @@
-import { useState, useRef, useCallback, useEffect } from 'react'
+import { useRef, useCallback, useEffect } from 'react'
+import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useNotepadStore } from '../store/notepadStore'
+import { saveFileContent } from '../store/fileSystem'
 
 interface NotepadMenu {
   [key: string]: string[]
@@ -14,7 +16,7 @@ const MENU_ITEMS: NotepadMenu = {
   Help: ['Help Topics', 'About Notepad'],
 }
 
-// ── Voice dictation hook ──────────────────────────────────────────────────────
+// ── Voice dictation ───────────────────────────────────────────────────────────
 function useDictation(onChunk: (text: string) => void) {
   const [listening, setListening] = useState(false)
   const [supported] = useState(
@@ -28,31 +30,19 @@ function useDictation(onChunk: (text: string) => void) {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const SR: any = (window as any).SpeechRecognition ?? (window as any).webkitSpeechRecognition
     if (!SR) return
-
     const r = new SR()
     r.lang = 'en-US'
-    r.continuous = true        // keep listening until stopped
-    r.interimResults = true    // show partial results as they come in
-
+    r.continuous = true
+    r.interimResults = true
     r.onstart = () => setListening(true)
-    r.onend = () => {
-      setListening(false)
-      recogRef.current = null
-    }
-    r.onerror = () => {
-      setListening(false)
-      recogRef.current = null
-    }
+    r.onend   = () => { setListening(false); recogRef.current = null }
+    r.onerror = () => { setListening(false); recogRef.current = null }
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     r.onresult = (e: any) => {
-      // Only commit final results to the document
       for (let i = e.resultIndex; i < e.results.length; i++) {
-        if (e.results[i].isFinal) {
-          onChunk(e.results[i][0].transcript)
-        }
+        if (e.results[i].isFinal) onChunk(e.results[i][0].transcript)
       }
     }
-
     recogRef.current = r
     r.start()
   }, [supported, onChunk])
@@ -64,53 +54,53 @@ function useDictation(onChunk: (text: string) => void) {
   }, [])
 
   const toggle = useCallback(() => {
-    if (listening) stop()
-    else start()
+    if (listening) stop(); else start()
   }, [listening, start, stop])
 
-  // Clean up on unmount
   useEffect(() => () => recogRef.current?.stop(), [])
-
   return { listening, supported, toggle }
 }
 
 // ── Notepad ───────────────────────────────────────────────────────────────────
 export default function NotepadApp() {
-  const [text, setText] = useState('')
-  const [openMenu, setOpenMenu] = useState<string | null>(null)
-  const [wordWrap, setWordWrap] = useState(true)
-  const [showAbout, setShowAbout] = useState(false)
+  // ── THE FIX: drive textarea from the store, not local state ──
+  // This makes Clippy's AI writes immediately visible in the textarea
+  const content      = useNotepadStore((s) => s.content)
+  const setContent   = useNotepadStore((s) => s.setContent)
+  const clearContent = useNotepadStore((s) => s.clearContent)
+  const currentFileId   = useNotepadStore((s) => s.currentFileId)
+  const currentFileName = useNotepadStore((s) => s.currentFileName)
+
+  const [openMenu,   setOpenMenu]   = useState<string | null>(null)
+  const [wordWrap,   setWordWrap]   = useState(true)
+  const [showAbout,  setShowAbout]  = useState(false)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
-  const setNotepadContent = useNotepadStore((s) => s.setContent)
 
-  const handleChange = (val: string) => {
-    setText(val)
-    setNotepadContent(val)
-  }
+  // Keep a ref of current content so dictation chunk always appends to latest
+  const contentRef = useRef(content)
+  useEffect(() => { contentRef.current = content }, [content])
 
-  const textRef = useRef(text)
-  useEffect(() => { textRef.current = text }, [text])
+  // Single write path — all changes go through the store
+  const handleChange = useCallback((val: string) => {
+    setContent(val)
+  }, [setContent])
 
-  // Dictation: append each final speech chunk at the cursor position
+  // Insert spoken chunk at cursor without stale closure
   const handleDictationChunk = useCallback((chunk: string) => {
     const ta = textareaRef.current
     if (!ta) return
-
-    const current = textRef.current
-    const start = ta.selectionStart
-    const end = ta.selectionEnd
-    // Insert with a space prefix if there's already text and no trailing space
-    const prefix = start > 0 && current[start - 1] !== ' ' && current[start - 1] !== '\n' ? ' ' : ''
+    const current = contentRef.current
+    const start   = ta.selectionStart
+    const end     = ta.selectionEnd
+    const prefix  = start > 0 && current[start - 1] !== ' ' && current[start - 1] !== '\n' ? ' ' : ''
     const newText = current.slice(0, start) + prefix + chunk + current.slice(end)
-    handleChange(newText)
-
-    // Restore cursor after the inserted text
+    setContent(newText)
     requestAnimationFrame(() => {
       const pos = start + prefix.length + chunk.length
       ta.setSelectionRange(pos, pos)
       ta.focus()
     })
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [setContent])
 
   const { listening, supported: voiceSupported, toggle: toggleDictation } = useDictation(handleDictationChunk)
 
@@ -141,20 +131,19 @@ export default function NotepadApp() {
                 initial={{ opacity: 0, y: -2 }}
                 animate={{ opacity: 1, y: 0 }}
                 className="absolute top-[20px] left-0 min-w-[160px] z-50"
-                style={{
-                  background: '#F5F4EA',
-                  border: '1px solid #808080',
-                  boxShadow: '2px 2px 4px rgba(0,0,0,0.3)',
-                }}
+                style={{ background: '#F5F4EA', border: '1px solid #808080', boxShadow: '2px 2px 4px rgba(0,0,0,0.3)' }}
               >
                 {MENU_ITEMS[menu].map((item) => (
                   <button
                     key={item}
                     className="block w-full text-left px-6 py-[3px] text-[11px] hover:bg-[#3160C8] hover:text-white whitespace-nowrap"
                     onClick={() => {
-                      if (item === 'New') { handleChange('') }
+                      if (item === 'New')        { clearContent() }
                       if (item === 'About Notepad') setShowAbout(true)
-                      if (item === 'Word Wrap') setWordWrap((w) => !w)
+                      if (item === 'Word Wrap')   setWordWrap((w) => !w)
+                      if (item === 'Save' && currentFileId) {
+                        saveFileContent(currentFileId, content)
+                      }
                       if (item === 'Time/Date') {
                         const now = new Date()
                         handleDictationChunk(now.toLocaleTimeString() + ' ' + now.toLocaleDateString())
@@ -171,30 +160,24 @@ export default function NotepadApp() {
           </div>
         ))}
 
-        {/* Dictate button — right-aligned in menu bar */}
+        {/* Dictate button */}
         {voiceSupported && (
           <div className="ml-auto flex items-center pr-1">
             <button
               onClick={toggleDictation}
-              title={listening ? 'Stop dictating (recording...)' : 'Dictate — speak to type'}
+              title={listening ? 'Stop dictating' : 'Dictate — speak to type'}
               className="flex items-center gap-1 h-[18px] px-1.5 text-[10px] transition-all"
               style={{
-                background: listening
-                  ? 'linear-gradient(180deg, #E04040, #B02020)'
-                  : 'linear-gradient(180deg, #FFFFFF, #D8D4C8)',
+                background: listening ? 'linear-gradient(180deg, #E04040, #B02020)' : 'linear-gradient(180deg, #FFFFFF, #D8D4C8)',
                 border: `1px solid ${listening ? '#901010' : '#909090'}`,
                 borderRadius: 2,
                 color: listening ? '#FFFFFF' : '#333333',
-                boxShadow: listening
-                  ? 'inset 0 1px 0 rgba(255,255,255,0.3), 0 0 4px rgba(220,40,40,0.4)'
-                  : 'inset 0 1px 0 rgba(255,255,255,0.8)',
+                boxShadow: listening ? 'inset 0 1px 0 rgba(255,255,255,0.3), 0 0 4px rgba(220,40,40,0.4)' : 'inset 0 1px 0 rgba(255,255,255,0.8)',
               }}
             >
               <img
                 src={listening ? '/icons/microphone-active.svg' : '/icons/microphone.svg'}
-                width={12}
-                height={12}
-                alt=""
+                width={12} height={12} alt=""
                 style={{ imageRendering: 'crisp-edges' }}
               />
               <span>{listening ? 'Stop' : 'Dictate'}</span>
@@ -203,7 +186,7 @@ export default function NotepadApp() {
         )}
       </div>
 
-      {/* ── Dictation status bar ── */}
+      {/* Dictation status banner */}
       <AnimatePresence>
         {listening && (
           <motion.div
@@ -211,32 +194,40 @@ export default function NotepadApp() {
             animate={{ height: 20, opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             className="flex items-center gap-2 px-2 overflow-hidden flex-shrink-0"
-            style={{
-              background: 'linear-gradient(90deg, #FFF0F0, #FFE0E0)',
-              borderBottom: '1px solid #E0A0A0',
-            }}
+            style={{ background: 'linear-gradient(90deg, #FFF0F0, #FFE0E0)', borderBottom: '1px solid #E0A0A0' }}
           >
-            {/* Pulsing red dot */}
-            <motion.div
-              className="w-2 h-2 rounded-full bg-red-500 flex-shrink-0"
-              animate={{ opacity: [1, 0.3, 1] }}
-              transition={{ duration: 1, repeat: Infinity }}
-            />
+            <motion.div className="w-2 h-2 rounded-full bg-red-500 flex-shrink-0"
+              animate={{ opacity: [1, 0.3, 1] }} transition={{ duration: 1, repeat: Infinity }} />
             <span className="text-[10px] text-red-800">
-              Dictation active — speak clearly. Click <strong>Stop</strong> or press <strong>Esc</strong> to finish.
+              Dictation active — speak clearly. Press <strong>Esc</strong> to stop.
             </span>
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* ── Text area ── */}
+      {/* Filename indicator */}
+      {currentFileName !== 'Untitled' && (
+        <div className="flex items-center gap-2 px-2 h-[18px] flex-shrink-0"
+          style={{ background: '#F0EEE6', borderBottom: '1px solid #D4D0C8' }}>
+          <img src="/icons/notepad.png" width={12} height={12} alt="" />
+          <span className="text-[10px] text-[#444]">{currentFileName}</span>
+          {currentFileId && (
+            <button
+              className="ml-auto text-[10px] text-[#3160C8] hover:underline"
+              onClick={() => currentFileId && saveFileContent(currentFileId, content)}
+            >
+              Save
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* ── Textarea — driven entirely by notepadStore ── */}
       <textarea
         ref={textareaRef}
-        value={text}
+        value={content}
         onChange={(e) => handleChange(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === 'Escape' && listening) toggleDictation()
-        }}
+        onKeyDown={(e) => { if (e.key === 'Escape' && listening) toggleDictation() }}
         spellCheck={false}
         wrap={wordWrap ? 'soft' : 'off'}
         className="flex-1 w-full p-1 text-[12px] resize-none outline-none"
@@ -251,60 +242,45 @@ export default function NotepadApp() {
         }}
       />
 
-      {/* ── Status bar ── */}
+      {/* Status bar */}
       <div
         className="flex items-center justify-between px-2 h-[18px] flex-shrink-0"
         style={{ background: '#ECE9D8', borderTop: '1px solid #C0BDB4' }}
       >
         <span className="text-[10px] text-[#555]">
-          {text.length} chars · {text.split(/\s+/).filter(Boolean).length} words
+          {content.length} chars · {content.split(/\s+/).filter(Boolean).length} words
         </span>
         {voiceSupported && (
           <span className="text-[10px] text-[#555] flex items-center gap-1">
-            <img
-              src={listening ? '/icons/microphone-active.svg' : '/icons/microphone.svg'}
-              width={10} height={10} alt=""
-            />
+            <img src={listening ? '/icons/microphone-active.svg' : '/icons/microphone.svg'} width={10} height={10} alt="" />
             {listening ? 'Recording...' : 'Dictation ready'}
           </span>
         )}
       </div>
 
-      {/* ── About dialog ── */}
+      {/* About dialog */}
       <AnimatePresence>
         {showAbout && (
           <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
             className="absolute inset-0 bg-black/20 flex items-center justify-center z-50"
             onClick={() => setShowAbout(false)}
           >
             <motion.div
-              initial={{ scale: 0.95 }}
-              animate={{ scale: 1 }}
+              initial={{ scale: 0.95 }} animate={{ scale: 1 }}
               className="p-4 rounded-sm"
-              style={{
-                background: '#ECE9D8',
-                border: '2px solid #0A246A',
-                boxShadow: '4px 4px 10px rgba(0,0,0,0.4)',
-                minWidth: 280,
-              }}
+              style={{ background: '#ECE9D8', border: '2px solid #0A246A', boxShadow: '4px 4px 10px rgba(0,0,0,0.4)', minWidth: 280 }}
               onClick={(e) => e.stopPropagation()}
             >
-              <div
-                className="px-3 py-2 mb-3 text-white font-bold text-[12px] rounded-sm"
-                style={{ background: 'linear-gradient(180deg, #0A246A, #3B6BD4)' }}
-              >
+              <div className="px-3 py-2 mb-3 text-white font-bold text-[12px] rounded-sm"
+                style={{ background: 'linear-gradient(180deg, #0A246A, #3B6BD4)' }}>
                 About Re:OS Notepad
               </div>
               <p className="text-[11px] mb-1">Re:OS Notepad — a resurrection of the classic text editor.</p>
-              <p className="text-[11px] mb-4 text-[#555]">Now with AI dictation support via Web Speech API.</p>
-              <button
-                className="px-4 py-1 text-[11px] rounded-sm border border-[#808080]"
+              <p className="text-[11px] mb-4 text-[#555]">AI-aware. Dictation-enabled. Powered by Web Speech API.</p>
+              <button className="px-4 py-1 text-[11px] rounded-sm border border-[#808080]"
                 style={{ background: 'linear-gradient(180deg, #FFFFFF, #E4E2D6)' }}
-                onClick={() => setShowAbout(false)}
-              >
+                onClick={() => setShowAbout(false)}>
                 OK
               </button>
             </motion.div>
