@@ -17,9 +17,9 @@ const ICONS: DesktopIcon[] = [
   { id: 'clippy',               label: 'Clippy (AI)',        iconSrc: '/icons/clippy.png',               col: 0, row: 7 },
   { id: 'winamp',               label: 'Winamp',             iconSrc: '/icons/winamp.png',               col: 1, row: 0 },
   { id: 'solitaire',            label: 'Solitaire',          iconSrc: '/icons/solitaire.png',            col: 1, row: 1 },
-  { id: 'windows-media-player', label: 'Media Player',       iconSrc: '/icons/windows-media-player.svg', col: 1, row: 2 },
-  { id: 'paint',                label: 'Paint',              iconSrc: '/icons/paint.svg',                col: 1, row: 3 },
-  { id: 'terminal',             label: 'Command Prompt',     iconSrc: '/icons/terminal.svg',             col: 1, row: 4 },
+  { id: 'cmd',                  label: 'Command Prompt',     iconSrc: '/icons/command-prompt.png',       col: 1, row: 2 },
+  { id: 'windows-media-player', label: 'Media Player',       iconSrc: '/icons/windows-media-player.svg', col: 1, row: 3 },
+  { id: 'paint',                label: 'Paint',              iconSrc: '/icons/paint.svg',                col: 1, row: 4 },
 ]
 const loadPositions = (): Record<string, Point> => { try { return JSON.parse(localStorage.getItem('reos-desktop-icon-positions') || '{}') } catch { return {} } }
 
@@ -31,6 +31,18 @@ export default function DesktopIcons() {
   const [positions, setPositions] = useState(loadPositions)
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null)
   const root = useRef<HTMLDivElement>(null)
+
+  // Recover icons dragged beyond the visible desktop after their position was saved.
+  useEffect(() => {
+    const bounds = root.current?.getBoundingClientRect()
+    const winamp = positions.winamp
+    if (!bounds || !winamp || (winamp.x < bounds.width - 80 && winamp.y < bounds.height - 90)) return
+    const next = { ...positions, winamp: { x: PAD_X + COL_W, y: PAD_Y } }
+    localStorage.setItem('reos-desktop-icon-positions', JSON.stringify(next))
+    setPositions(next)
+  // Repair once on mount; user moves are handled by move().
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   useEffect(() => {
     const down = () => setMenu(null)
@@ -45,7 +57,11 @@ export default function DesktopIcons() {
   }, [])
   const open = (id: AppId) => { openWindow(id); setSelected(null); setMenu(null) }
   const move = (id: AppId, x: number, y: number) => setPositions((old) => {
-    const next = { ...old, [id]: { x: Math.max(0, x), y: Math.max(0, y) } }
+    const bounds = root.current?.getBoundingClientRect()
+    const next = { ...old, [id]: {
+      x: Math.max(0, Math.min(x, (bounds?.width ?? window.innerWidth) - 80)),
+      y: Math.max(0, Math.min(y, (bounds?.height ?? window.innerHeight) - 90)),
+    } }
     localStorage.setItem('reos-desktop-icon-positions', JSON.stringify(next))
     return next
   })

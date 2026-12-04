@@ -38,7 +38,7 @@ To APPEND to existing Notepad content (use when user says "add", "append", "cont
 To CLEAR Notepad:
 <action>{"type":"notepad-clear"}</action>
 
-Valid appIds: notepad, calculator, internet-explorer, my-computer, my-documents, recycle-bin, file-explorer, winamp, solitaire
+Valid appIds: notepad, calculator, internet-explorer, my-computer, my-documents, recycle-bin, file-explorer, winamp, solitaire, cmd
 
 IMPORTANT RULES:
 - When writing to Notepad, ALWAYS open it first with an open action, then set the content

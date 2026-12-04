@@ -17,9 +17,9 @@ const RECENT: RecentItem[] = [
   { id: 'my-computer',          label: 'My Computer',     iconSrc: '/icons/my-computer.png'          },
   { id: 'calculator',           label: 'Calculator',      iconSrc: '/icons/calculator.png'           },
   { id: 'clippy',               label: 'Clippy (AI)',     iconSrc: '/icons/clippy.png'               },
-  { id: 'windows-media-player', label: 'Media Player',   iconSrc: '/icons/windows-media-player.svg' },
+  { id: 'cmd',                  label: 'Command Prompt',  iconSrc: '/icons/command-prompt.png'       },
+  { id: 'windows-media-player', label: 'Media Player',    iconSrc: '/icons/windows-media-player.svg' },
   { id: 'paint',                label: 'Paint',           iconSrc: '/icons/paint.svg'                },
-  { id: 'terminal',             label: 'Command Prompt',  iconSrc: '/icons/terminal.svg'             },
   { id: 'winamp',               label: 'Winamp',          iconSrc: '/icons/winamp.png'               },
 ]
 
@@ -329,7 +329,6 @@ function AllPrograms() {
           boxSizing: 'border-box',
         }}
       >
-        <span style={{ fontSize: 20, lineHeight: 1 }}>📂</span>
         <span style={{
           fontSize: 12,
           fontWeight: 'bold',

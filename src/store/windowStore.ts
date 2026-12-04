@@ -14,7 +14,7 @@ export type AppId =
   | 'windows-media-player'
   | 'clippy-game'
   | 'paint'
-  | 'terminal'
+  | 'cmd'
 
 export interface WindowState {
   id: string
@@ -139,10 +139,10 @@ const APP_DEFAULTS: Record<AppId, Omit<WindowState, 'id' | 'zIndex' | 'isMinimiz
     title: 'Winamp',
     x: 420,
     y: 80,
-    width: 275,
-    height: 116,
-    minWidth: 275,
-    minHeight: 116,
+    width: 340,
+    height: 400,
+    minWidth: 300,
+    minHeight: 220,
     icon: '/icons/winamp.png',
   },
   solitaire: {
@@ -189,16 +189,16 @@ const APP_DEFAULTS: Record<AppId, Omit<WindowState, 'id' | 'zIndex' | 'isMinimiz
     minHeight: 320,
     icon: '/icons/paint.svg',
   },
-  terminal: {
-    appId: 'terminal',
+  cmd: {
+    appId: 'cmd',
     title: 'Command Prompt',
-    x: 160,
+    x: 220,
     y: 90,
-    width: 580,
-    height: 380,
-    minWidth: 400,
-    minHeight: 240,
-    icon: '/icons/terminal.svg',
+    width: 650,
+    height: 440,
+    minWidth: 380,
+    minHeight: 260,
+    icon: '/icons/command-prompt.png',
   },
 }
 

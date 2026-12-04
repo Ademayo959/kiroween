@@ -33,8 +33,44 @@ add({ id: 'recycle-bin',  name: 'Recycle Bin',  type: 'folder', parentId: null, 
 add({ id: 'desktop',      name: 'Desktop',      type: 'folder', parentId: null,         icon: '/icons/my-documents.png', children: ['my-computer', 'recycle-bin', 'my-docs'], modified: '' })
 
 // ── Drives ────────────────────────────────────────────────────────────────
-add({ id: 'drive-c', name: 'Local Disk (C:)', type: 'drive', parentId: 'my-computer', icon: '/icons/my-computer.png', children: ['doc-settings'], modified: '' })
-add({ id: 'drive-d', name: 'CD Drive (D:)',   type: 'drive', parentId: 'my-computer', icon: '/icons/my-computer.png', children: [],               modified: '' })
+add({ id: 'drive-c', name: 'Local Disk (C:)',  type: 'drive', parentId: 'my-computer', icon: '/icons/my-computer.png', children: ['doc-settings', 'showcase-kiroween'], modified: '' })
+add({ id: 'drive-d', name: 'CD Drive (D:)',    type: 'drive', parentId: 'my-computer', icon: '/icons/my-computer.png', children: [],               modified: '' })
+add({ id: 'showcase-kiroween', name: 'kiroween', type: 'folder', parentId: 'drive-c', icon: '/icons/folder.png', children: ['showcase-readme', 'showcase-package', 'showcase-lockfile', 'showcase-vite-config', 'showcase-index', 'showcase-public', 'showcase-src'], modified: '03/12/2026' })
+add({ id: 'showcase-public', name: 'public', type: 'folder', parentId: 'showcase-kiroween', icon: '/icons/folder.png', children: ['showcase-icons'], modified: '03/12/2026' })
+add({ id: 'showcase-icons', name: 'icons', type: 'folder', parentId: 'showcase-public', icon: '/icons/folder.png', children: ['showcase-icon-clippy', 'showcase-icon-winamp', 'showcase-icon-cmd'], modified: '03/12/2026' })
+add({ id: 'showcase-src', name: 'src', type: 'folder', parentId: 'showcase-kiroween', icon: '/icons/folder.png', children: ['showcase-app', 'showcase-main', 'showcase-css', 'showcase-apps', 'showcase-components', 'showcase-store', 'showcase-assets'], modified: '03/12/2026' })
+add({ id: 'showcase-apps', name: 'apps', type: 'folder', parentId: 'showcase-src', icon: '/icons/folder.png', children: ['showcase-calc', 'showcase-clippy', 'showcase-cmd', 'showcase-explorer', 'showcase-ie', 'showcase-notepad', 'showcase-solitaire', 'showcase-winamp'], modified: '03/12/2026' })
+add({ id: 'showcase-components', name: 'components', type: 'folder', parentId: 'showcase-src', icon: '/icons/folder.png', children: ['showcase-desktop', 'showcase-startmenu', 'showcase-taskbar'], modified: '03/12/2026' })
+add({ id: 'showcase-desktop', name: 'desktop', type: 'folder', parentId: 'showcase-components', icon: '/icons/folder.png', children: ['showcase-desktop-icons'], modified: '03/12/2026' })
+add({ id: 'showcase-startmenu', name: 'startmenu', type: 'folder', parentId: 'showcase-components', icon: '/icons/folder.png', children: ['showcase-start-menu'], modified: '03/12/2026' })
+add({ id: 'showcase-taskbar', name: 'taskbar', type: 'folder', parentId: 'showcase-components', icon: '/icons/folder.png', children: ['showcase-taskbar-component'], modified: '03/12/2026' })
+add({ id: 'showcase-store', name: 'store', type: 'folder', parentId: 'showcase-src', icon: '/icons/folder.png', children: ['showcase-filesystem', 'showcase-window-store'], modified: '03/12/2026' })
+add({ id: 'showcase-assets', name: 'assets', type: 'folder', parentId: 'showcase-src', icon: '/icons/folder.png', children: ['showcase-bliss'], modified: '03/12/2026' })
+add({ id: 'showcase-readme', name: 'README.md', type: 'file', parentId: 'showcase-kiroween', icon: '/icons/notepad.png', size: '1 KB', modified: '03/12/2026', content: '# kiroween\n\nA Windows XP inspired desktop recreated with React, TypeScript, and Vite.\n\nRun `npm install` and `npm run dev` to start the desktop.' })
+add({ id: 'showcase-package', name: 'package.json', type: 'file', parentId: 'showcase-kiroween', icon: '/icons/notepad.png', size: '1 KB', modified: '03/12/2026', content: '{\n  "name": "kiroween",\n  "private": true,\n  "scripts": { "dev": "vite", "build": "tsc -b && vite build" },\n  "dependencies": { "react": "^19.3.1", "react-dom": "^19.3.1", "vite": "^7.3.8" }\n}' })
+add({ id: 'showcase-lockfile', name: 'pnpm-lock.yaml', type: 'file', parentId: 'showcase-kiroween', icon: '/icons/notepad.png', size: '42 KB', modified: '03/12/2026', content: 'lockfileVersion: "9.0"\nsettings:\n  autoInstallPeers: true\nimporters:\n  .:\n    dependencies:\n      react: 19.3.1\n      react-dom: 19.3.1\n      vite: 7.3.8' })
+add({ id: 'showcase-vite-config', name: 'vite.config.ts', type: 'file', parentId: 'showcase-kiroween', icon: '/icons/notepad.png', size: '1 KB', modified: '03/12/2026', content: "import { defineConfig } from 'vite'\nimport react from '@vitejs/plugin-react'\nimport tailwindcss from '@tailwindcss/vite'\n\nexport default defineConfig({ plugins: [react(), tailwindcss()] })" })
+add({ id: 'showcase-index', name: 'index.html', type: 'file', parentId: 'showcase-kiroween', icon: '/icons/notepad.png', size: '1 KB', modified: '03/12/2026', content: '<!doctype html>\n<html lang="en">\n  <head><meta charset="UTF-8" /><title>Kiroween XP Desktop</title></head>\n  <body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body>\n</html>' })
+add({ id: 'showcase-icon-clippy', name: 'clippy.png', type: 'file', parentId: 'showcase-icons', icon: '/icons/clippy.png', size: '18 KB', modified: '03/12/2026' })
+add({ id: 'showcase-icon-winamp', name: 'winamp.png', type: 'file', parentId: 'showcase-icons', icon: '/icons/winamp.png', size: '22 KB', modified: '03/12/2026' })
+add({ id: 'showcase-icon-cmd', name: 'command-prompt.png', type: 'file', parentId: 'showcase-icons', icon: '/icons/command-prompt.png', size: '12 KB', modified: '03/12/2026' })
+add({ id: 'showcase-bliss', name: 'bg.jpeg', type: 'file', parentId: 'showcase-assets', icon: '/icons/my-pictures.png', size: '420 KB', modified: '03/12/2026' })
+add({ id: 'showcase-app', name: 'App.tsx', type: 'file', parentId: 'showcase-src', icon: '/icons/notepad.png', size: '2 KB', modified: '03/12/2026', content: "import Desktop from './components/desktop/Desktop'\nimport DesktopIcons from './components/desktop/DesktopIcons'\n\nexport default function App() {\n  return <Desktop><DesktopIcons /></Desktop>\n}" })
+add({ id: 'showcase-main', name: 'main.tsx', type: 'file', parentId: 'showcase-src', icon: '/icons/notepad.png', size: '1 KB', modified: '03/12/2026', content: "import { StrictMode } from 'react'\nimport { createRoot } from 'react-dom/client'\nimport App from './App'\nimport './index.css'\n\ncreateRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>)" })
+add({ id: 'showcase-css', name: 'index.css', type: 'file', parentId: 'showcase-src', icon: '/icons/notepad.png', size: '14 KB', modified: '03/12/2026', content: '/* Windows XP desktop palette and classic window chrome */\n@import "tailwindcss";\nhtml, body, #root { width: 100%; height: 100%; margin: 0; overflow: hidden; }' })
+add({ id: 'showcase-calc', name: 'CalculatorApp.tsx', type: 'file', parentId: 'showcase-apps', icon: '/icons/notepad.png', size: '8 KB', modified: '03/12/2026', content: 'export default function CalculatorApp() {\n  // Classic four-function desktop calculator\n  return <main className="calculator">Windows Calculator</main>\n}' })
+add({ id: 'showcase-cmd', name: 'CommandPromptApp.tsx', type: 'file', parentId: 'showcase-apps', icon: '/icons/notepad.png', size: '12 KB', modified: '03/12/2026', content: 'export default function CommandPromptApp() {\n  // DOS-style commands over the virtual C: drive\n  return <main className="command-prompt">C:\\&gt;</main>\n}' })
+add({ id: 'showcase-clippy', name: 'ClippyApp.tsx', type: 'file', parentId: 'showcase-apps', icon: '/icons/notepad.png', size: '7 KB', modified: '03/12/2026', content: 'export default function ClippyApp() {\n  return <section className="clippy">It looks like you are using a desktop.</section>\n}' })
+add({ id: 'showcase-explorer', name: 'FileExplorerApp.tsx', type: 'file', parentId: 'showcase-apps', icon: '/icons/notepad.png', size: '18 KB', modified: '03/12/2026', content: 'export default function FileExplorerApp() {\n  // Explorer views the same virtual files as CMD\n  return <main className="explorer">My Computer</main>\n}' })
+add({ id: 'showcase-ie', name: 'InternetExplorerApp.tsx', type: 'file', parentId: 'showcase-apps', icon: '/icons/notepad.png', size: '9 KB', modified: '03/12/2026', content: 'export default function InternetExplorerApp() {\n  return <main className="internet-explorer">Windows Internet Explorer</main>\n}' })
+add({ id: 'showcase-notepad', name: 'NotepadApp.tsx', type: 'file', parentId: 'showcase-apps', icon: '/icons/notepad.png', size: '10 KB', modified: '03/12/2026', content: 'export default function NotepadApp() {\n  return <textarea aria-label="Document text" />\n}' })
+add({ id: 'showcase-solitaire', name: 'SolitaireApp.tsx', type: 'file', parentId: 'showcase-apps', icon: '/icons/notepad.png', size: '10 KB', modified: '03/12/2026', content: 'export default function SolitaireApp() {\n  // Klondike rules, stock, waste, and tableau\n  return <main className="solitaire">Solitaire</main>\n}' })
+add({ id: 'showcase-winamp', name: 'WinampApp.tsx', type: 'file', parentId: 'showcase-apps', icon: '/icons/notepad.png', size: '11 KB', modified: '03/12/2026', content: 'export default function WinampApp() {\n  return <main className="winamp">WINAMP 2.91</main>\n}' })
+add({ id: 'showcase-desktop-icons', name: 'DesktopIcons.tsx', type: 'file', parentId: 'showcase-desktop', icon: '/icons/notepad.png', size: '8 KB', modified: '03/12/2026', content: 'export default function DesktopIcons() {\n  // Desktop shortcuts can be selected, moved, and opened\n  return <div className="desktop-icons" />\n}' })
+add({ id: 'showcase-start-menu', name: 'StartMenu.tsx', type: 'file', parentId: 'showcase-startmenu', icon: '/icons/notepad.png', size: '7 KB', modified: '03/12/2026', content: 'export default function StartMenu() {\n  return <nav className="xp-start-menu">All Programs</nav>\n}' })
+add({ id: 'showcase-taskbar-component', name: 'Taskbar.tsx', type: 'file', parentId: 'showcase-taskbar', icon: '/icons/notepad.png', size: '5 KB', modified: '03/12/2026', content: 'export default function Taskbar() {\n  return <footer className="xp-taskbar">Start</footer>\n}' })
+add({ id: 'showcase-filesystem', name: 'fileSystem.ts', type: 'file', parentId: 'showcase-store', icon: '/icons/notepad.png', size: '6 KB', modified: '03/12/2026', content: 'export type NodeType = "drive" | "folder" | "file"\nexport interface FsNode { id: string; name: string; type: NodeType }\n// DOS-style paths and virtual files for Explorer and CMD.' })
+add({ id: 'showcase-window-store', name: 'windowStore.ts', type: 'file', parentId: 'showcase-store', icon: '/icons/notepad.png', size: '5 KB', modified: '03/12/2026', content: 'export type AppId = "notepad" | "calculator" | "winamp" | "cmd"\n// Tracks open, focused, minimized, and maximized windows.' })
 
 // ── C:\Documents and Settings ────────────────────────────────────────────
 add({ id: 'doc-settings', name: 'Documents and Settings', type: 'folder', parentId: 'drive-c',      icon: '/icons/folder.png', children: ['user-folder'], modified: '01/01/2024' })
@@ -73,6 +109,24 @@ add({ id: 'file-billgates', name: "Hello, I'm Bill Gates.mp4",   type: 'file', p
 /** Get a node by ID. */
 export function getNode(id: string): FsNode | undefined {
   return nodes[id]
+}
+
+/** Resolve a DOS-style path from a directory in the virtual filesystem. */
+export function resolvePath(path: string, fromId = 'my-docs'): FsNode | undefined {
+  const raw = path.trim().replaceAll('/', '\\')
+  if (!raw) return nodes[fromId]
+  const drive = raw.match(/^([a-z]):(?:\\|$)/i)?.[1]?.toLowerCase()
+  let current = drive ? nodes[`drive-${drive}`] : raw.startsWith('\\') ? nodes['drive-c'] : nodes[fromId]
+  if (!current) return undefined
+  const rest = raw.replace(/^[a-z]:(?:\\)?/i, '').replace(/^\\+/, '')
+  for (const part of rest.split('\\').filter(Boolean)) {
+    if (part === '.') continue
+    if (part === '..') { current = current.parentId ? nodes[current.parentId] : current; continue }
+    const child = current.children?.map((id) => nodes[id]).find((node) => node?.name.toLowerCase() === part.toLowerCase())
+    if (!child) return undefined
+    current = child
+  }
+  return current
 }
 
 /** Create a new file. Returns undefined if a file with that name already exists. */

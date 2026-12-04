@@ -8,7 +8,7 @@ import WinampApp from './WinampApp'
 import SolitaireApp from './SolitaireApp'
 import WindowsMediaPlayerApp from './WindowsMediaPlayerApp'
 import PaintApp from './PaintApp'
-import TerminalApp from './TerminalApp'
+import CommandPromptApp from './CommandPromptApp'
 import PlaceholderApp from './PlaceholderApp'
 
 export default function AppRouter({ appId }: { appId: AppId }) {
@@ -25,7 +25,7 @@ export default function AppRouter({ appId }: { appId: AppId }) {
     case 'solitaire':             return <SolitaireApp />
     case 'windows-media-player':  return <WindowsMediaPlayerApp />
     case 'paint':                 return <PaintApp />
-    case 'terminal':              return <TerminalApp />
+    case 'cmd':                   return <CommandPromptApp />
     case 'clippy-game':
       return <PlaceholderApp icon="/icons/clippy.png" title="Clippy's Quiz Challenge" description="Coming soon — quiz game powered by Clippy AI." />
     default:
